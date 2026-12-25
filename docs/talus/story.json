@@ -1,0 +1,68 @@
+{
+  "brand": "ScrollDirector",
+  "style": "passage",
+  "layout": "cover",
+  "active": "talus",
+  "gallery": [
+    {
+      "slug": "vanta",
+      "name": "Automotive"
+    },
+    {
+      "slug": "sonora",
+      "name": "Audio"
+    },
+    {
+      "slug": "talus",
+      "name": "Flight"
+    }
+  ],
+  "accent": "#ffd79a",
+  "bg": "#0d1728",
+  "ink": "#ffffff",
+  "distance": 6,
+  "alt": "A camera drops through clouds between illuminated towers and flies through three circular gates.",
+  "nextLabel": "Scroll",
+  "chapters": [
+    {
+      "at": 0,
+      "cue": "Skyline",
+      "label": "An aerial passage",
+      "title": "Talus",
+      "text": "A descent through a city in the clouds.",
+      "place": "lead"
+    },
+    {
+      "at": 0.182,
+      "cue": "Descent",
+      "label": "Upper district",
+      "title": "Cloud level",
+      "text": "The rooftops disappear. Follow the lights below the mist.",
+      "place": "low"
+    },
+    {
+      "at": 0.433,
+      "cue": "Gates",
+      "label": "Middle district",
+      "title": "Twin gates",
+      "text": "Two rings mark the turn into the central flight path.",
+      "place": "low"
+    },
+    {
+      "at": 0.697,
+      "cue": "Corridor",
+      "label": "Lower district",
+      "title": "The channel",
+      "text": "Blue and amber lanes thread between the towers.",
+      "place": "low"
+    },
+    {
+      "at": 0.885,
+      "cue": "Ascent",
+      "label": "Eastern quarter",
+      "title": "Daybreak",
+      "text": "Beyond the last gate, the flight path turns back toward the sun.",
+      "place": "low"
+    }
+  ]
+}
