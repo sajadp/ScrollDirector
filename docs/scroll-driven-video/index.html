@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" as="style" href="../home.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 32'%3E%3Cpath stroke='%23fa572c' stroke-width='3' d='M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11'/%3E%3C/svg%3E">
   <title>How to build scroll-driven video with Codex — MP4 vs WebP</title>
   <meta name="description" content="Build a scroll-controlled video page with Codex and FFmpeg. Use the same six-second clip to compare MP4 video scrubbing with WebP frames on a simulated phone.">
   <meta name="author" content="Sajad Parvaneh">
@@ -29,6 +31,14 @@
     pre{background:#16181f;color:#f8f6f1;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;border-radius:6px;line-height:1.6;font-size:16px}
     figcaption{padding-top:8px}
     @media(max-width:480px){.brand svg{display:none}.outline{font-size:13px}}
+    @media print {
+      header,footer{display:none}
+      body{background:white;color:black}
+      article{font:12pt/1.5 Georgia,serif;width:100%;margin:0}
+      h1,h2{break-after:avoid}
+      pre{background:white;color:black;border:1px solid #999;font-size:10pt;break-inside:avoid}
+      figure{break-inside:avoid}
+    }
   </style>
   <script type="application/ld+json">
   {
@@ -64,7 +74,7 @@
 
 node skills/scrolldirector/scripts/sd.mjs build --input docs/phase/wide.mp4 --story examples/phase.json --mode frames --out frames-test --editor</code></pre>
   <p>Open each folder’s <code>index.html</code>. Scrub forward until the loop crosses itself, then reverse quickly. The example file uses navigation links for neighboring studies. Remove <code>gallery</code> and <code>active</code> from your own copy of the JSON for a standalone site.</p>
-  <figure><a href="../phase/"><img src="../editor.jpg" width="1376" height="840" alt="ScrollDirector timeline showing the second chapter and the loop in phone view"></a><figcaption>The built-in timeline editor lets you check the crossing in portrait view.</figcaption></figure>
+  <figure><a href="../phase/"><img src="../editor.jpg" srcset="../editor-688.jpg 688w, ../editor.jpg 1376w" sizes="(max-width: 886px) 88vw, 780px" width="1376" height="840" alt="ScrollDirector timeline showing the second chapter and the loop in phone view"></a><figcaption>The built-in timeline editor lets you check the crossing in portrait view.</figcaption></figure>
   <h2>Move the caption without re-encoding</h2>
   <p>Open Edit timeline on desktop. In chapter two, move the start from 34% to 45%. On this clip the cue shifts from 2.04 to 2.70 seconds. Export the JSON as <code>revised.json</code> into the repository root and reuse your prepared assets.</p>
   <pre><code>node skills/scrolldirector/scripts/sd.mjs edit frames-test --story revised.json --out final-story</code></pre>

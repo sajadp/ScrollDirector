@@ -3,6 +3,7 @@ const slider = document.querySelector('#playhead')
 const output = document.querySelector('output')
 const reel = document.querySelector('.reel')
 const stage = document.querySelector('.stage')
+const descriptions = video.querySelector('track')
 const pad = n => String(n).padStart(2, '0')
 const clamp = n => Math.min(239, Math.max(0, Math.round(n)))
 let target = 0
@@ -14,12 +15,18 @@ function seek() {
   }
 }
 
+function describeFrame() {
+  const cues = Array.from(descriptions.track.cues || [])
+  const shot = cues.find(c => target / 24 >= c.startTime && target / 24 < c.endTime)
+  slider.setAttribute('aria-valuetext', 'Frame ' + (target + 1) + ' of 240' + (shot ? '. ' + shot.text : ''))
+}
+
 function showFrame(n) {
   target = clamp(n)
   slider.value = String(target)
   slider.style.setProperty('--progress', (target / 239 * 100) + '%')
   output.textContent = pad(Math.floor(target / 24)) + ':' + pad(target % 24)
-  slider.setAttribute('aria-valuetext', 'Frame ' + (target + 1) + ' of 240')
+  describeFrame()
   if (!video.hasAttribute('src') && target > 0) {
     video.preload = 'auto'
     video.src = video.dataset.src
@@ -43,6 +50,8 @@ function schedule() {
 }
 
 if (video.canPlayType('video/mp4')) {
+  descriptions.track.mode = 'hidden'
+  descriptions.addEventListener('load', describeFrame)
   video.addEventListener('loadedmetadata', seek)
   video.addEventListener('seeked', seek)
   video.addEventListener('error', () => {
