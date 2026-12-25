@@ -1,0 +1,24 @@
+{
+  "brand": "Studio",
+  "label": "Field notes",
+  "alt": "Describe the main action in your video.",
+  "layout": "cover",
+  "distance": 4,
+  "chapters": [
+    {
+      "at": 0,
+      "title": "Opening",
+      "text": "Introduce the subject."
+    },
+    {
+      "at": 0.36,
+      "title": "Detail",
+      "text": "Draw attention to the change in this shot."
+    },
+    {
+      "at": 0.72,
+      "title": "Final view",
+      "text": "Leave enough room for the last frame to settle."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "brand": "ScrollDirector",
+  "style": "edition",
+  "layout": "cover",
+  "active": "sonora",
+  "gallery": [
+    {
+      "slug": "vanta",
+      "name": "Automotive"
+    },
+    {
+      "slug": "sonora",
+      "name": "Audio"
+    },
+    {
+      "slug": "talus",
+      "name": "Flight"
+    }
+  ],
+  "accent": "#d44813",
+  "bg": "#efe8de",
+  "ink": "#24201d",
+  "distance": 5,
+  "alt": "Champagne and graphite headphones separate to show the components of one ear cup.",
+  "nextLabel": "Scroll",
+  "chapters": [
+    {
+      "at": 0,
+      "cue": "Headset",
+      "label": "Listening objects   /   02",
+      "title": "Sonora",
+      "text": "A study in soft padding, brushed metal and the space between them.",
+      "place": "lead"
+    },
+    {
+      "at": 0.15,
+      "cue": "Shell",
+      "label": "Outer shell",
+      "title": "Fine grain",
+      "text": "A brushed rim surrounds a dark, perforated grille.",
+      "place": "lead"
+    },
+    {
+      "at": 0.344,
+      "cue": "Assembly",
+      "label": "Exploded view",
+      "title": "Five layers",
+      "text": "Follow the orange seal out to the shell as the right cup opens.",
+      "place": "low"
+    },
+    {
+      "at": 0.62,
+      "cue": "Driver",
+      "label": "Inside the cup",
+      "title": "Copper coil",
+      "text": "A tightly wound coil sits just behind the diaphragm.",
+      "place": "low"
+    },
+    {
+      "at": 0.848,
+      "cue": "Return",
+      "label": "Reassembly",
+      "title": "One form",
+      "text": "The grille meets the rim. A thin orange seam stays in view.",
+      "place": "lead"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "brand": "ScrollDirector",
+  "label": "Form study  /  03",
+  "active": "orbit",
+  "gallery": [
+    {
+      "slug": "phase",
+      "name": "Phase"
+    },
+    {
+      "slug": "bloom",
+      "name": "Bloom"
+    },
+    {
+      "slug": "orbit",
+      "name": "Orbit"
+    }
+  ],
+  "alt": "A green rippling ring of mirrored metal.",
+  "bg": "#050f10",
+  "accent": "#afffc6",
+  "distance": 4,
+  "chapters": [
+    {
+      "at": 0,
+      "title": "Quiet\nOrbit",
+      "text": "A stack of mirrored fins bends into a continuous orbit. Follow the green reflection around the ring."
+    },
+    {
+      "at": 0.34,
+      "title": "Tidal pull",
+      "text": "Three slow waves lift the ring out of its plane. Watch the far edge drift into view."
+    },
+    {
+      "at": 0.68,
+      "title": "Still point",
+      "text": "The reflections settle into a final arrangement of mint, silver and gold."
+    }
+  ]
+}

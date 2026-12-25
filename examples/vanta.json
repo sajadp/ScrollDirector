@@ -1,0 +1,68 @@
+{
+  "brand": "ScrollDirector",
+  "style": "track",
+  "layout": "cover",
+  "active": "vanta",
+  "gallery": [
+    {
+      "slug": "vanta",
+      "name": "Automotive"
+    },
+    {
+      "slug": "sonora",
+      "name": "Audio"
+    },
+    {
+      "slug": "talus",
+      "name": "Flight"
+    }
+  ],
+  "accent": "#ff6037",
+  "bg": "#171922",
+  "ink": "#ffffff",
+  "distance": 5,
+  "alt": "A red open-top concept car turns from the front lights to the cockpit and tail.",
+  "nextLabel": "Scroll",
+  "chapters": [
+    {
+      "at": 0,
+      "cue": "Exterior",
+      "label": "Roadster study   /   01",
+      "title": "Vanta",
+      "text": "An open cockpit. Two seats. A line of light that runs over the front wheels.",
+      "place": "lead"
+    },
+    {
+      "at": 0.14,
+      "cue": "Bodywork",
+      "label": "Surface detail",
+      "title": "Light trails",
+      "text": "Twin blades of light trace the rise of each fender.",
+      "place": "high"
+    },
+    {
+      "at": 0.34,
+      "cue": "Profile",
+      "label": "Side elevation",
+      "title": "Low line",
+      "text": "From the front arch, the shoulder dips below the mirrors.",
+      "place": "high"
+    },
+    {
+      "at": 0.536,
+      "cue": "Cockpit",
+      "label": "Driver’s view",
+      "title": "Open air",
+      "text": "A red mark at twelve o’clock lines up with the twin instruments.",
+      "place": "low"
+    },
+    {
+      "at": 0.866,
+      "cue": "Tail",
+      "label": "Rear view",
+      "title": "After dark",
+      "text": "Two parallel strips draw the tail into focus.",
+      "place": "high"
+    }
+  ]
+}

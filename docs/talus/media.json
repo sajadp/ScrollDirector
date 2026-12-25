@@ -1,0 +1,22 @@
+{
+  "wide": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 11,
+    "mp4": "wide.mp4",
+    "poster": "wide.jpg",
+    "fps": 24,
+    "count": 0,
+    "key": "wide"
+  },
+  "small": {
+    "width": 720,
+    "height": 1280,
+    "duration": 11,
+    "mp4": "small.mp4",
+    "poster": "small.jpg",
+    "fps": 24,
+    "count": 0,
+    "key": "small"
+  }
+}

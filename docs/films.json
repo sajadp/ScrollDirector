@@ -1,0 +1,62 @@
+{
+  "vanta": {
+    "frames": 240,
+    "supersampling": 1.65,
+    "config": "5b811b25687e3b82c0e41fefb31fccb996c995abd6eb700c1fe5c2bcb471e4fc",
+    "master": [
+      "3f36e2b92ad33c6369f041bf7f2c0223f035c1a0a4f636491a73f631631b0bf8",
+      "26c1505d5e19ab1c3dc9294309cf6878ccb4c6c5dae532d7aaca402a640f39e6"
+    ],
+    "output": {
+      "index.html": "c1ecafda32e99f45aad976e22db7ec1db7f4bad49ffde2bfdda9c5df007a3dbe",
+      "story.js": "b82c6f71afa24c3813e62b413eeeb8737ec55b20d9db2d4945b8746ba90ac112",
+      "story.json": "375e774b820737291b8bd59153dd2658cc27bfd889ee4b7eb701faee127183f6",
+      "media.json": "2b337f72170fda6cb2adb67946e9fea9b2ac3c29989cabaca6e95df0337191f3",
+      "wide.mp4": "1790f7d45b5fcbf49ba29582da60c6e08eccb0b53d39ff0cc1b8e5ab6a3d7aed",
+      "small.mp4": "f4e5d52c7f91d292e0ae3285f1b899947ec5fb90baedbb132c7da4bb0eead153",
+      "wide.jpg": "7b4882c0b70ba823506da5e913174338f1ae4577db4de866e05138f426c294ca",
+      "small.jpg": "cf285caf17e2c55290c428d149479784f071a94ad60285fa3ed952d452e51eb5",
+      "embed.html": "72e87d39a45c1b0597bf2e16c72fd1118cded9910a2bd766d6055ef6b4e61380"
+    }
+  },
+  "sonora": {
+    "frames": 216,
+    "supersampling": 1.65,
+    "config": "5b83e40498a9c03f3eeacd804e64d6e23696ec52c757b8f636ef2888a0b59611",
+    "master": [
+      "c433bdeb9bd8cd5c184b129bc6324ac45cca759eae2866f3c88f1a161a0398ef",
+      "cc4349f7fbb6e3bc4a53dd5a912671dc6677a5ce3b44f2ade6bb52481a3de974"
+    ],
+    "output": {
+      "index.html": "7e150a47f62bfbb45d3006690c6e40bc048af0623fbcf33489f48106423a1c28",
+      "story.js": "b82c6f71afa24c3813e62b413eeeb8737ec55b20d9db2d4945b8746ba90ac112",
+      "story.json": "9ba07b307ec2407e5c1a6dcb50021d86326f3b013e74eb681bd72761d9fbad32",
+      "media.json": "8ced594160f6dfaf71f8e864db915178d5a38f101285203a3d83386580b7f30b",
+      "wide.mp4": "c55bd0e1bf8dca36673898dc53da588126fc15a6797670baf0ae400d1f2be3f6",
+      "small.mp4": "e512a556110df71322abd5ea01f02e286999ada3732ea70e5d6c21a9f302c078",
+      "wide.jpg": "1431951ceab4538bae7026efa1830ba8f0bcbac20efc08bdb8bf16ad5f865290",
+      "small.jpg": "203d4142822c6f95290296fbe0aca0685aaf3f0567d20fa5649025677d014bf5",
+      "embed.html": "89789a51d0db8f77b94c951b6001d755c43969acfd65e38d010061e0396cbd33"
+    }
+  },
+  "talus": {
+    "frames": 264,
+    "supersampling": 1.35,
+    "config": "f374c0456b827ca72bd99e58fe7292f16065aef9f16eea6cecc47d0bbff0140b",
+    "master": [
+      "8dd24000ac70cd50398e36ccf2906662053ee805b4fbbb5799cc3274e507fa16",
+      "aeafdf98e7d7355a11ed51a5d1018280601140816e771520e61532430d2e0a69"
+    ],
+    "output": {
+      "index.html": "98ea0e699b9d409d1adf276cb8c249982a3b1c58d0b7ef53280f1d6cff424efa",
+      "story.js": "b82c6f71afa24c3813e62b413eeeb8737ec55b20d9db2d4945b8746ba90ac112",
+      "story.json": "94728e36e154b2dade16edb523b05ad027ecec87dabced70e3131e2936b1f69c",
+      "media.json": "24c6f0bc483040063b01d39d19fb6748809e099cf4531e500d47f2b04b44a33b",
+      "wide.mp4": "fd5aea949e3c9210ff78e79a64a24d12ebb16c18e8b287ae25fba1c28f3519d1",
+      "small.mp4": "4458821c7ba569023c762a38c69615f5acd8b62e5a73f17042dc556b83ca6e56",
+      "wide.jpg": "f20ed5b094a038ae28f6bfaaa56e21ab26b35db0247853ba1db81de975da5e95",
+      "small.jpg": "ca44d692a438415266ff51afa75a5e58fc443e572731c847835f0209914192b8",
+      "embed.html": "0cf1cde03763a79b359037f9ba1173e55a16f9e823943e61312c7707c9a0eec2"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ScrollDirector"
+  short_description: "Build, edit and test scroll-driven video stories"
+  default_prompt: "Use $scrolldirector to turn my video into a responsive scroll story and measure playback."

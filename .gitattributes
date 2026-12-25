@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.webp binary
+*.mp4 binary
+*.jpg binary
+*.gif binary
+# Keep the files covered by the film manifest byte-for-byte identical on checkout.
+docs/vanta/story.js -text whitespace=cr-at-eol
+docs/sonora/story.js -text whitespace=cr-at-eol
+docs/talus/story.js -text whitespace=cr-at-eol
+examples/vanta.json -text whitespace=cr-at-eol
+examples/sonora.json -text whitespace=cr-at-eol
+examples/talus.json -text whitespace=cr-at-eol

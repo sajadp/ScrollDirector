@@ -1,0 +1,44 @@
+{
+  "browser": "159.0.4402.78",
+  "runs": {
+    "after-desktop": {
+      "mode": "video",
+      "variant": "wide",
+      "rafHz": 52.96,
+      "longIntervals": 21,
+      "changedSamples": 76,
+      "blankCandidates": 0,
+      "maxPixelStep": 34.57,
+      "p95PixelStep": 28.04,
+      "p95TrackingErrorPct": 1.71,
+      "estimatedLagMs": 33.4,
+      "reachedEnd": true,
+      "returned": true,
+      "previewSamples": 0,
+      "mediaFailures": 0,
+      "transferKiB": 15079.18,
+      "gestureMoved": true,
+      "pageErrors": 0
+    },
+    "after-mobile": {
+      "mode": "video",
+      "variant": "small",
+      "rafHz": 58.76,
+      "longIntervals": 4,
+      "changedSamples": 160,
+      "blankCandidates": 0,
+      "maxPixelStep": 20.51,
+      "p95PixelStep": 15.52,
+      "p95TrackingErrorPct": 1.26,
+      "estimatedLagMs": 16.8,
+      "reachedEnd": true,
+      "returned": true,
+      "previewSamples": 0,
+      "mediaFailures": 0,
+      "transferKiB": 6083.82,
+      "gestureMoved": true,
+      "rotationOverflow": false,
+      "pageErrors": 0
+    }
+  }
+}
