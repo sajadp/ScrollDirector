@@ -64,3 +64,33 @@ test('the landing page supports keyboard seeking and reduced motion', {timeout: 
   }
   assert.deepEqual(errors,[])
 })
+
+test('data saver lets both previews scrub without requesting a video', {timeout: 30000}, async t => {
+  const web = await serve('docs')
+  t.after(() => web.close())
+  const channel = process.env.SD_CHANNEL ||
+    (process.platform === 'win32' && !existsSync(chromium.executablePath()) ? 'msedge' : undefined)
+  const browser = await chromium.launch({channel})
+  t.after(() => browser.close())
+  const page = await browser.newPage({viewport: {width: 390, height: 844}})
+  const videos = []
+  page.on('request', r => { if (r.url().endsWith('.mp4')) videos.push(r.url()) })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {
+    value: {saveData: true, effectiveType: '2g'}
+  }))
+  await page.goto(web.url)
+  assert.ok((await page.locator('.shot img').evaluate(el => el.currentSrc)).endsWith('sonora-small.webp'))
+  for (const [section, stage] of [['.opening', '.stage-audio'], ['.reel', '.stage']]) {
+    await page.evaluate(([section, stage]) => {
+      const area = document.querySelector(section)
+      scrollTo(0, area.offsetTop + (area.offsetHeight - document.querySelector(stage).offsetHeight) * .5)
+    }, [section, stage])
+    const frame = page.locator(section + ' canvas')
+    await frame.waitFor({state: 'visible', timeout: 5000})
+    const middle = await frame.evaluate(el => el.toDataURL())
+    await page.evaluate(() => scrollBy(0, -250))
+    await page.waitForFunction(([selector, previous]) =>
+      document.querySelector(selector).toDataURL() !== previous, [section + ' canvas', middle], {timeout: 5000})
+  }
+  assert.deepEqual(videos, [])
+})

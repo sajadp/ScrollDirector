@@ -7,9 +7,11 @@
   <meta name="description" content="Turn MP4s into scroll-driven websites with ScrollDirector, an open-source Codex skill. Try seven demos, edit chapter timing and test video scrubbing on mobile.">
   <meta name="author" content="Sajad Parvaneh">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <link rel="preload" as="image" href="sonora/wide-cover.jpg" media="(aspect-ratio > 1/1)">
-  <link rel="preload" as="image" href="sonora/small-cover.jpg" media="(max-aspect-ratio: 1/1)">
-  <meta name="theme-color" content="#101116">
+  <link rel="preload" as="image" type="image/webp" href="sonora-wide.webp" media="(aspect-ratio > 1/1)">
+  <link rel="preload" as="image" type="image/webp" href="sonora-small.webp" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" type="image/webp" href="sonora/wide-strip.webp" media="(aspect-ratio > 1/1) and (prefers-reduced-motion: no-preference)">
+  <link rel="preload" as="image" type="image/webp" href="sonora/small-strip.webp" media="(max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)">
+  <meta name="theme-color" content="#eae7df">
   <link rel="canonical" href="https://sajadp.github.io/ScrollDirector/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 32'%3E%3Cpath stroke='%23fa572c' stroke-width='3' d='M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
@@ -50,6 +52,8 @@
   <div class="stage-audio">
     <div class="shot" aria-hidden="true">
       <picture>
+        <source type="image/webp" media="(max-aspect-ratio: 1/1)" srcset="sonora-small.webp">
+        <source type="image/webp" srcset="sonora-wide.webp">
         <source media="(max-aspect-ratio: 1/1)" srcset="sonora/small-cover.jpg">
         <img src="sonora/wide-cover.jpg" width="960" height="540" fetchpriority="high" alt="">
       </picture>
@@ -83,9 +87,9 @@
   <h2 id="gallery-title">Three films. Your pace.</h2>
   <p class="body">Scroll in either direction or press Play film. Each story has five chapters and a separate portrait cut. A 3D renderer made the footage. ScrollDirector encoded the clips and built the interactive pages.</p>
   <div class="shelf">
-    <a href="vanta/"><img src="vanta/wide.jpg" srcset="vanta-768.jpg 768w, vanta/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="Red open-top Vanta concept car" width="1920" height="1080" loading="lazy"><strong>Vanta <span>↗</span></strong><p>Follow the front fender into the cockpit.</p></a>
-    <a href="sonora/"><img src="sonora/wide.jpg" srcset="sonora-768.jpg 768w, sonora/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="Gold and black headphones before the ear cup separates" width="1920" height="1080" loading="lazy"><strong>Sonora <span>↗</span></strong><p>Take an ear cup apart, layer by layer.</p></a>
-    <a href="talus/"><img src="talus/wide.jpg" srcset="talus-768.jpg 768w, talus/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="A city breaking through clouds above illuminated gates" width="1920" height="1080" loading="lazy"><strong>Talus <span>↗</span></strong><p>Dive between towers and through two gates.</p></a>
+    <a href="vanta/"><img src="vanta/wide.jpg" srcset="vanta-768.jpg 768w, vanta/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="Red open-top Vanta concept car" width="1920" height="1080" loading="lazy" fetchpriority="low"><strong>Vanta <span>↗</span></strong><p>Follow the front fender into the cockpit.</p></a>
+    <a href="sonora/"><img src="sonora/wide.jpg" srcset="sonora-768.jpg 768w, sonora/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="Gold and black headphones before the ear cup separates" width="1920" height="1080" loading="lazy" fetchpriority="low"><strong>Sonora <span>↗</span></strong><p>Take an ear cup apart, layer by layer.</p></a>
+    <a href="talus/"><img src="talus/wide.jpg" srcset="talus-768.jpg 768w, talus/wide.jpg 1920w" sizes="(max-width: 900px) 88vw, 29vw" alt="A city breaking through clouds above illuminated gates" width="1920" height="1080" loading="lazy" fetchpriority="low"><strong>Talus <span>↗</span></strong><p>Dive between towers and through two gates.</p></a>
   </div>
   <div class="more">More experiments <a href="phase/">Phase</a> <a href="bloom/">Bloom</a> <a href="orbit/">Orbit</a> <a href="fa/" lang="fa" dir="rtl">دموی فارسی</a></div>
 </section>
@@ -119,7 +123,7 @@
       <p>Open Phase on desktop and select <b>Edit timeline</b>. Move chapter two from 34% to 45%. Check where the loop crosses in the phone preview, then export your story as JSON. You can revise the copy and timing without encoding the video again.</p>
       <a class="inline" href="phase/">Try the editor in Phase ↗</a>
     </div>
-    <a href="phase/"><img src="editor.jpg" srcset="editor-688.jpg 688w, editor.jpg 1376w" sizes="(max-width: 900px) 88vw, 46vw" width="1376" height="840" alt="Phase timeline controls alongside the phone preview" loading="lazy"></a>
+    <a href="phase/"><img src="editor.jpg" srcset="editor-688.jpg 688w, editor.jpg 1376w" sizes="(max-width: 900px) 88vw, 46vw" width="1376" height="840" alt="Phase timeline controls alongside the phone preview" loading="lazy" fetchpriority="low"></a>
   </div>
 </section>
 <section class="wrap split" id="install" aria-labelledby="install-title">

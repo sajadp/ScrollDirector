@@ -104,6 +104,13 @@ footer a:first-child{margin-inline-end:auto}
  .transport{padding-bottom:10px}
  .steps .inline{font-size:15px}
 }
+@media(max-width:900px) and (min-height:680px) and (max-aspect-ratio:4/5) and (prefers-reduced-motion:no-preference){
+ .scrub .reel{height:170svh}
+ .scrub .stage{height:100svh;min-height:0;padding-top:0}
+ .scrub .intro{margin-bottom:0;padding-top:6svh}
+ .scrub .intro h2{font-size:min(13.6vw,7.4svh)}
+ .scrub .visual{height:min(82vw,45svh);bottom:clamp(0px,30svh - 48vw,9svh)}
+}
 @media(prefers-reduced-motion:reduce){.stage{position:relative}}
 
 @font-face{font-family:VazirLabels;src:url(fa/labels.woff2) format('woff2');font-weight:100 900;font-display:swap}

@@ -29,7 +29,7 @@ A low-resolution preview counts as visible progress. This checks how a player fo
 
 ## Inspect the distributed pages
 
-The [manifest](docs/films.json) records SHA-256 values for each configuration, each input MP4 in desktop then portrait order, and all nine generated files per page. The browser test checks output files and exercises the controls and chapter positions. It uses 1440 × 810, 390 × 844, 844 × 390 and 320 × 568 viewports. The phone trials are browser emulation.
+The [manifest](docs/films.json) records SHA-256 values for each configuration, each input MP4 in desktop then portrait order, and all 15 generated files per page. The browser test checks output files and exercises the controls and chapter positions. It uses 1440 × 810, 390 × 844, 844 × 390 and 320 × 568 viewports. The phone trials are browser emulation.
 
 ```sh
 npm ci

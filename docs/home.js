@@ -4,6 +4,7 @@ const output = document.querySelector('output')
 const reel = document.querySelector('.reel')
 const stage = document.querySelector('.stage')
 const descriptions = video.querySelector('track')
+const saveData = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)
 const pad = n => String(n).padStart(2, '0')
 const clamp = n => Math.min(239, Math.max(0, Math.round(n)))
 let target = 0
@@ -22,14 +23,15 @@ function describeFrame() {
   slider.setAttribute('aria-valuetext', 'Frame ' + (target + 1) + ' of 240' + (shot ? '. ' + shot.text : ''))
 }
 
-function showFrame(n) {
+function showFrame(n, fromControl = false) {
   target = clamp(n)
   slider.value = String(target)
   slider.style.setProperty('--progress', (target / 239 * 100) + '%')
   output.textContent = pad(Math.floor(target / 24)) + ':' + pad(target % 24)
   describeFrame()
-  if (Math.abs(video.currentTime-target/24)>.04) carSheet?.show(target/239)
-  if (!video.hasAttribute('src') && target > 0) {
+  if (video.seeking || Math.abs(video.currentTime-target/24)>.04) carSheet?.show(target/239)
+  else carSheet?.clear()
+  if (!video.hasAttribute('src') && target > 0 && (fromControl || !saveData)) {
     video.preload = 'auto'
     video.src = video.dataset.src
   }
@@ -66,7 +68,7 @@ if (video.canPlayType('video/mp4')) {
     window.removeEventListener('resize', schedule)
   }, {once: true})
   slider.addEventListener('input', () => {
-    showFrame(slider.valueAsNumber)
+    showFrame(slider.valueAsNumber, true)
     const travel = reel.offsetHeight - stage.offsetHeight
     if (travel > 0) window.scrollTo(0, reel.offsetTop + travel * target / 239)
   })
@@ -150,7 +152,6 @@ const toggle = opening.querySelector('.toggle')
 const part = opening.querySelector('.part')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = matchMedia('(max-aspect-ratio: 1/1)')
-const saveData = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)
 const beats = [[0,'Headset'],[.15,'Shell'],[.344,'Assembly'],[.62,'Driver'],[.848,'Return']]
 let manual=false, desired=0, origin=0, loop=0, pendingFrame=0, paused=false
 let wantAuto=false
@@ -209,6 +210,11 @@ function followScroll(){
   }
   if(scrollY<=0){
     if(manual&&!paused&&!saveData&&!reduce.matches)startAuto()
+    else if(manual){
+      desired=origin
+      paintDial(desired)
+      syncClip()
+    }
     return
   }
   if(!manual){
