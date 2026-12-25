@@ -1,0 +1,23 @@
+name: Test ScrollDirector
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SD_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run films:test
+      - run: |
+          node skills/scrolldirector/scripts/sd.mjs edit docs/phase --story examples/wordpress.json --wp phase-shift --out artifacts-wp
+          python3 skills/scrolldirector/scripts/wordpress.py artifacts-wp phase-shift.zip
+          php tests/shortcode.php artifacts-wp/phase-shift.php
+          CODEX_HOME="$RUNNER_TEMP/codex" npm run install:skill

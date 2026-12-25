@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to build scroll-driven video with Codex — MP4 vs WebP</title>
+  <meta name="description" content="Build a scroll-controlled video page with Codex and FFmpeg. Use the same six-second clip to compare MP4 video scrubbing with WebP frames on a simulated phone.">
+  <meta name="author" content="Sajad Parvaneh">
+  <link rel="canonical" href="https://sajadp.github.io/ScrollDirector/scroll-driven-video/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:url" content="https://sajadp.github.io/ScrollDirector/scroll-driven-video/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to build scroll-driven video with Codex">
+  <meta property="og:description" content="Build two versions of one scroll story and measure how closely the frames follow the reader.">
+  <meta property="og:image" content="https://sajadp.github.io/ScrollDirector/editor.jpg">
+  <meta property="og:image:alt" content="Editing Phase in a portrait preview with ScrollDirector">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../home.css">
+  <style>
+    header{border-bottom:1px solid var(--line)}
+    .outline{border-color:var(--line)}
+    article{max-width:780px;width:88%;margin:clamp(50px,7vw,100px) auto;line-height:1.7;font-size:clamp(17px,1.42vw,20px)}
+    article a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ec6033}
+    h1{font-size:clamp(44px,6vw,84px);line-height:1;letter-spacing:-.065em}
+    h2{font-size:clamp(31px,3vw,42px);line-height:1.08;letter-spacing:-.05em;margin-top:55px}
+    article p{margin-bottom:20px}
+    .by,figcaption{font-size:15px;color:var(--muted)}
+    figure{margin:28px 0}
+    pre{background:#16181f;color:#f8f6f1;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;border-radius:6px;line-height:1.6;font-size:16px}
+    figcaption{padding-top:8px}
+    @media(max-width:480px){.brand svg{display:none}.outline{font-size:13px}}
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"How to build scroll-driven video with Codex",
+    "description":"Compare MP4 seeking and WebP frame sequences with the same six-second clip and Playwright.",
+    "image":"https://sajadp.github.io/ScrollDirector/editor.jpg",
+    "mainEntityOfPage":"https://sajadp.github.io/ScrollDirector/scroll-driven-video/",
+    "author":{"@type":"Person","name":"Sajad Parvaneh","url":"https://sajadparvaneh.ir/"}
+  }
+  </script>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 34 32" width="36" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11"/></svg>ScrollDirector</a>
+  <a class="outline" href="https://github.com/sajadp/ScrollDirector">GitHub ↗</a>
+</header>
+<main>
+<article>
+  <p class="eyebrow"><i></i> Field guide &nbsp; / &nbsp; ScrollDirector 0.2</p>
+  <h1>How to build scroll-driven video with Codex<span>.</span></h1>
+  <p class="by">By <a href="https://sajadparvaneh.ir/">Sajad Parvaneh</a> · <a href="../phase/">Try the finished interaction</a></p>
+  <p>A scroll-driven video maps a reader’s position on the page to a point in a clip. Halfway through a six-second clip, you want to see the frame at three seconds. Scroll back a quarter of the distance and you should see the frame at 1.5 seconds.</p>
+  <p>That sounds simple until you reverse direction on a phone. An MP4 player may still be decoding the previous seek. A frame sequence can request a particular image directly, but it may have to download it first. You can measure that tradeoff with one clip.</p>
+  <h2>Start with a six-second loop</h2>
+  <p>Use a full checkout of <a href="https://github.com/sajadp/ScrollDirector">ScrollDirector</a> and run the commands below from its root. You need Node.js 20+, FFmpeg with libx264 and libwebp, and ffprobe. The example uses the ready-made Phase video as input so you can skip the 3D render.</p>
+  <p>With the <a href="../#install">Codex skill installed</a>, open the checkout in Codex and try this prompt.</p>
+  <blockquote>$scrolldirector Use docs/phase/wide.mp4 and examples/phase.json to build two editable previews. Keep the same chapter timings. Compare MP4 seeking and a WebP sequence under mobile stress, including reverse scroll. Show me the report.</blockquote>
+  <h2>Build both versions from the CLI</h2>
+  <p>To run the same comparison yourself, create two fresh output folders. The only difference between the builds below is the media mode.</p>
+  <pre><code>node skills/scrolldirector/scripts/sd.mjs build --input docs/phase/wide.mp4 --story examples/phase.json --mode video --out mp4-test --editor
+
+node skills/scrolldirector/scripts/sd.mjs build --input docs/phase/wide.mp4 --story examples/phase.json --mode frames --out frames-test --editor</code></pre>
+  <p>Open each folder’s <code>index.html</code>. Scrub forward until the loop crosses itself, then reverse quickly. The example file uses navigation links for neighboring studies. Remove <code>gallery</code> and <code>active</code> from your own copy of the JSON for a standalone site.</p>
+  <figure><a href="../phase/"><img src="../editor.jpg" width="1376" height="840" alt="ScrollDirector timeline showing the second chapter and the loop in phone view"></a><figcaption>The built-in timeline editor lets you check the crossing in portrait view.</figcaption></figure>
+  <h2>Move the caption without re-encoding</h2>
+  <p>Open Edit timeline on desktop. In chapter two, move the start from 34% to 45%. On this clip the cue shifts from 2.04 to 2.70 seconds. Export the JSON as <code>revised.json</code> into the repository root and reuse your prepared assets.</p>
+  <pre><code>node skills/scrolldirector/scripts/sd.mjs edit frames-test --story revised.json --out final-story</code></pre>
+  <h2>Compare video scrubbing on mobile</h2>
+  <p>Keep both original previews unchanged for the comparison. Install the project’s test tools, then run a baseline and a candidate in one audit.</p>
+  <pre><code>npm ci
+npx playwright install chromium
+node skills/scrolldirector/scripts/sd.mjs audit frames-test --before mp4-test --stress --out comparison</code></pre>
+  <p>Open <code>comparison/index.html</code>. Look at the gap between the requested position and the completed seek or displayed frame. A callback can fire even if the image stays still. Inspect changed samples and transfer size alongside the tracking error.</p>
+  <p>In <a href="../lab/">one earlier Phase test</a>, both versions logged more than 56 animation callbacks per second in the throttled phone trial. MP4 showed 15 changed samples. The sequence showed 39, including soft previews, and transferred 802 KiB versus 351 KiB. That run used headless Edge on Windows. The commands above re-encode a distributed clip, so expect different numbers.</p>
+  <p>Start with MP4 when its timing works on your target devices. For a short clip that falls behind, compare a smaller encode and a sequence. Check a real phone before choosing the final version. A simulated phone shares the desktop’s decoder.</p>
+  <p><a href="https://github.com/sajadp/ScrollDirector/blob/main/skills/scrolldirector/references/lab.md">Measurement details</a> · <a href="../#examples">Seven examples</a></p>
+</article>
+</main>
+<footer><div class="wrap more"><a href="../">ScrollDirector</a><a href="https://github.com/sajadp/ScrollDirector">Source code</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md" lang="fa" dir="rtl">راهنمای فارسی</a></div></footer>
+</body>
+</html>

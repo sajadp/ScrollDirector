@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {existsSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {chromium} from 'playwright'
+import {serve} from '../skills/scrolldirector/scripts/server.mjs'
+
+test('the sitemap, public links and metadata point to distributed files', () => {
+  const base = 'https://sajadp.github.io/ScrollDirector/'
+  const sitemap = readFileSync('docs/sitemap.xml','utf8')
+  const pages = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), m => m[1])
+  assert.equal(new Set(pages).size, 9)
+  for (const url of pages) {
+    assert.ok(url.startsWith(base))
+    const path = join('docs', url.slice(base.length), 'index.html')
+    const html = readFileSync(path, 'utf8')
+    assert.match(html, /<title>[^<]+<\/title>/)
+    if (url !== base && !url.endsWith('scroll-driven-video/')) continue
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'))
+    assert.ok(html.includes('property="og:url" content="' + url + '"'))
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])
+    assert.equal(schema.url || schema.mainEntityOfPage, url)
+    for (const [, ref] of html.matchAll(/(?:href|src|poster|property="og:image" content)="([^"]+)"/g)) {
+      const target = new URL(ref, url).href.split('#')[0]
+      if (!target.startsWith(base)) continue
+      const rel = target.slice(base.length) + (target.endsWith('/') ? 'index.html' : '')
+      assert.ok(existsSync(join('docs',rel)), rel)
+    }
+  }
+})
+
+test('the landing page supports keyboard seeking and reduced motion', {timeout: 60000}, async t => {
+  const web = await serve('docs')
+  t.after(() => web.close())
+  const channel = process.env.SD_CHANNEL ||
+    (process.platform === 'win32' && !existsSync(chromium.executablePath()) ? 'msedge' : undefined)
+  const browser = await chromium.launch({channel})
+  t.after(() => browser.close())
+  const page = await browser.newPage({viewport: {width: 1280, height: 800}})
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(web.url)
+  assert.equal(await page.locator('video').getAttribute('src'), null)
+  const slider = page.getByRole('slider')
+  await slider.press('End')
+  await page.waitForFunction(() => document.querySelector('video').currentTime > 9.5)
+  await slider.press('Home')
+  await page.waitForFunction(() => document.querySelector('video').currentTime < .1)
+  await page.emulateMedia({reducedMotion: 'reduce'})
+  await page.reload()
+  const travel = await page.evaluate(() => document.querySelector('.reel').offsetHeight - document.querySelector('.stage').offsetHeight)
+  assert.equal(travel,0)
+  await page.setViewportSize({width: 360, height: 740})
+  for (const path of ['', 'scroll-driven-video/']) {
+    await page.goto(web.url + path)
+    assert.equal(await page.locator('h1').count(),1)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),360)
+  }
+  assert.deepEqual(errors,[])
+})
