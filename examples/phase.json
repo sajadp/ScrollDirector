@@ -1,0 +1,40 @@
+{
+  "brand": "ScrollDirector",
+  "label": "Form study  /  01",
+  "active": "phase",
+  "gallery": [
+    {
+      "slug": "phase",
+      "name": "Phase"
+    },
+    {
+      "slug": "bloom",
+      "name": "Bloom"
+    },
+    {
+      "slug": "orbit",
+      "name": "Orbit"
+    }
+  ],
+  "alt": "A twisting blue and copper knot made from 178 polished discs.",
+  "bg": "#070910",
+  "accent": "#9be4ff",
+  "distance": 4,
+  "chapters": [
+    {
+      "at": 0,
+      "title": "Phase\nShift",
+      "text": "Follow a single ribbon as it folds through space and returns to its beginning."
+    },
+    {
+      "at": 0.34,
+      "title": "The crossing",
+      "text": "Three crossings hold the curve together. Turn the knot to see where one arc slips beneath another."
+    },
+    {
+      "at": 0.68,
+      "title": "One loop",
+      "text": "Trace the blue rim back to the copper edge. Every disc belongs to the same loop."
+    }
+  ]
+}

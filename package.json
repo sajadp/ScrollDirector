@@ -1,0 +1,22 @@
+{
+  "name": "scrolldirector",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "demo": "node tools/demo.mjs",
+    "films:build": "node tools/showcase.mjs",
+    "films:test": "node tools/verify-films.mjs",
+    "films:record": "node tools/record-films.mjs",
+    "start": "node skills/scrolldirector/scripts/sd.mjs serve docs",
+    "test": "node --test tests/*.test.mjs",
+    "install:skill": "node tools/install.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
