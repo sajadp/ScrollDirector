@@ -103,10 +103,18 @@ Put two cuts of the same scene in your project folder. Use `desktop.mp4` for the
 ```text
 $scrolldirector
 
-Use the videos in this folder to build a cinematic, scroll-driven
-landing page in English. Use separate desktop and mobile cuts.
-Enable the timeline editor and test scrolling in both directions.
-Give me the editable page, story.json and the test report.
+Use the videos in this folder
+to build a cinematic landing
+page in English that follows
+the scroll in both directions.
+
+Use separate video cuts for
+desktop and mobile. Enable the
+timeline editor and test how
+well playback tracks scrolling.
+
+Return the editable page,
+story.json and the test report.
 ```
 
 1. **Check the layout.** Open the generated `index.html`. Resize from desktop to phone width and confirm that the page switches cuts. One responsive page uses two separate video files.
@@ -179,14 +187,25 @@ Use Python 3.9+ for the ZIP step. Upload the ZIP to a staging installation, acti
 
 بعد از [نصب اسکیل](README.fa.md)، ویدیوی افقی و عمودی یک صحنه را با نام‌های `desktop.mp4` و `mobile.mp4` در پوشهٔ پروژه بگذارید. همان پوشه را در Codex باز کنید و در یک گفت‌وگوی تازه، متن زیر را بفرستید.
 
+</div>
+
 ```text
 $scrolldirector
 
-با ویدیوهای این پوشه یک لندینگ سینمایی اسکرولی فارسی بساز.
-برای موبایل و دسکتاپ خروجی مجزا بده.
-ویرایشگر تایم‌لاین رو فعال کن و عملکرد اسکرول رو هم تست کن.
-صفحهٔ قابل ویرایش، فایل story.json و گزارش تست رو بهم بده.
+با ویدیوهای این پوشه یک لندینگ
+سینمایی اسکرولی فارسی بساز
+
+برای موبایل و دسکتاپ
+خروجی مجزا بده
+
+ویرایشگر تایم‌لاین رو فعال کن
+و عملکرد اسکرول رو هم تست کن
+
+صفحهٔ قابل ویرایش، فایل تنظیمات
+و گزارش تست رو بهم بده
 ```
+
+<div dir="rtl" lang="fa">
 
 [![دموی بازی نور با فونت وزیرمتن و چینش راست‌به‌چپ](docs/persian.jpg)](https://sajadp.github.io/ScrollDirector/fa/)
 
