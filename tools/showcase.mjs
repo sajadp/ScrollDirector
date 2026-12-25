@@ -24,7 +24,8 @@ for(const [name,count,ss] of [['vanta',240,1.65],['sonora',216,1.65],['talus',26
     run(process.execPath,[cli,'inspect',f])
   }
   run(process.execPath,[cli,'build','--input',files[0],'--mobile',files[1],'--story',story,'--out',dir,'--mode','video','--limit','1920','--mobile-limit','1280','--crf',name==='talus'?'22':'20','--editor'])
-  const checks=Object.fromEntries(['index.html','story.js','story.json','media.json','wide.mp4','small.mp4','wide.jpg','small.jpg','embed.html'].map(f=>[f,hash(join(dir,f))]))
+  const extra=Object.values(JSON.parse(readFileSync(join(dir,'media.json')))).flatMap(a=>[a.cover,a.strip,a.lite].filter(Boolean))
+  const checks=Object.fromEntries(['index.html','story.js','story.json','media.json','wide.mp4','small.mp4','wide.jpg','small.jpg','embed.html',...extra].map(f=>[f,hash(join(dir,f))]))
   sources[name]={frames:count,supersampling:ss,config:hash(story),master:files.map(hash),output:checks}
 }
 mkdirSync(out,{recursive:true})

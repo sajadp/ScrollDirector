@@ -16,6 +16,9 @@ def package(root, destination):
         if key not in {"wide", "small"}:
             raise ValueError("Unexpected media key")
         files.extend([root / (key + ".mp4"), root / (key + ".jpg")])
+        for field, suffix in (("strip","-strip.webp"),("lite","-lite.mp4"),("cover","-cover.jpg")):
+            if info.get(field):
+                files.append(root / (key + suffix))
         if info.get("preview"):
             files.append(root / (key + "-preview.jpg"))
         files.extend(root / key / f"{n:05d}.webp" for n in range(info["count"]))

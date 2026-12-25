@@ -41,7 +41,7 @@ async function main(){
       const config=validate(JSON.parse(fs.readFileSync(v.story,'utf8')))
       const media=JSON.parse(fs.readFileSync(path.join(arg,'media.json'),'utf8'))
       fs.mkdirSync(v.out)
-      for(const key of ['wide','small'])for(const ext of ['','.mp4','.jpg','-preview.jpg']){
+      for(const key of ['wide','small'])for(const ext of ['','.mp4','.jpg','-preview.jpg','-lite.mp4','-strip.webp','-cover.jpg']){
         const file=key+ext,src=path.join(arg,file)
         if(fs.existsSync(src))fs.cpSync(src,path.join(v.out,file),{recursive:true})
       }

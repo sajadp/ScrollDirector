@@ -26,6 +26,10 @@ For detailed portrait masters try `--mobile-limit 1280`. The default is 800 and 
 
 ## Media strategy
 
+The player loads a compact still and a 48-frame WebP contact sheet for clips at least 0.15 seconds long. Scroll gestures can display these soft previews while an MP4 seek or a full frame is pending. The MP4 waits until a scroll or a Play request. On small screens and slower or unknown connections, video seeking uses a lower-bitrate encode when present. Save Data and 2G keep scrubbing on the contact sheet until the visitor explicitly requests playback. Clips under 0.15 seconds retain the original behavior.
+
+Persian standalone pages (`"lang":"fa","dir":"rtl"`) include a local subset of Vazirmatn under the SIL Open Font License. For an embed, declare Vazirmatn on the host if desired. Keep the font license with the font.
+
 Builds are silent H.264 MP4 at 24 fps with keyframes at most six frames apart and a still image. The default long edge limit is 1600 px, configurable with --limit (128–4096). By default a second encode is limited to 800 px. Pass a separate --mobile file for portrait art direction. Both cuts use normalized progress.
 
 Auto also emits WebP frames for 0.15–8 second clips. Use --mode video for lower transfer or very long clips. Use --mode frames to opt into sequences for longer clips after budgeting disk and bandwidth. A frame build includes MP4 fallback. On constrained devices, the runtime can choose the smaller encode or video. Data saver and reported 2G networks get a poster with scrollable copy. Reduced motion presents a static reading layout.

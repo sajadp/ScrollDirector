@@ -8,7 +8,10 @@
     "fps": 24,
     "count": 144,
     "key": "wide",
-    "preview": "wide-preview.jpg"
+    "preview": "wide-preview.jpg",
+    "strip": "wide-strip.webp",
+    "cover": "wide-cover.jpg",
+    "lite": "wide-lite.mp4"
   },
   "small": {
     "width": 800,
@@ -19,6 +22,9 @@
     "fps": 24,
     "count": 144,
     "key": "small",
-    "preview": "small-preview.jpg"
+    "preview": "small-preview.jpg",
+    "strip": "small-strip.webp",
+    "cover": "small-cover.jpg",
+    "lite": "small-lite.mp4"
   }
 }

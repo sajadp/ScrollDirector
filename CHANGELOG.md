@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Scrub a 48-frame preview while video seeks are pending. Video pages defer the MP4 request until the first movement or play request.
+- Export compact posters, lower-bitrate videos and a local Persian font for Persian pages. Retain the new media when editing or exporting a shortcode.
+- Show an interactive Sonora opening and a browser-recorded README tour.
+
 ## 0.2.0
 
 - Three full-screen styles for scroll films, per-chapter captions and a play control that returns to manual scrolling on input.

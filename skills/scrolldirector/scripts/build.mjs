@@ -49,6 +49,25 @@ export function preview(dir,asset){
     'fps='+36/asset.duration+',scale='+w+':'+h+',tile=6x6','-frames:v','1','-q:v','5','-update','1',path.join(dir,file)],{windowsHide:true})
   return file
 }
+// A single request gets a seekable first pass, even when the MP4 hasn't arrived.
+export function prepareScrub(dir,asset){
+  const {key,width,height,duration}=asset
+  const scale=Math.min(1,144/Math.max(width,height))
+  const w=Math.max(2,Math.round(width*scale/2)*2), h=Math.max(2,Math.round(height*scale/2)*2)
+  const run=(args,file)=>execFileSync('ffmpeg',['-v','error','-nostdin','-y','-i',path.join(dir,asset.mp4),'-an','-sn','-map_metadata','-1',...args,path.join(dir,file)],{windowsHide:true})
+  if(duration<.15)return
+  asset.strip=key+'-strip.webp'
+  run(['-vf','fps='+48/duration+',scale='+w+':'+h+',tile=8x6','-frames:v','1','-c:v','libwebp','-quality','40'],asset.strip)
+  const limit=key==='wide'?960:640
+  const resize='scale=w=min('+limit+'\\,iw):h=min('+limit+'\\,ih):force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos'
+  asset.cover=key+'-cover.jpg'
+  run(['-vf',resize,'-frames:v','1','-q:v','5','-update','1'],asset.cover)
+  if(fs.statSync(path.join(dir,asset.mp4)).size>700000){
+    asset.lite=key+'-lite.mp4'
+    const bitrate=key==='wide'?'1450k':'720k'
+    run(['-vf',resize+',setsar=1','-c:v','libx264','-preset','medium','-crf','26','-maxrate',bitrate,'-bufsize',bitrate,'-pix_fmt','yuv420p','-g','12','-bf','0','-movflags','+faststart'],asset.lite)
+  }
+}
 function encode(input,dir,key,mode,limit,crf){
   const info=inspect(input),{fps,frames}=plan(info,mode)
   const scale=w=>'scale=w=min('+w+'\\,iw):h=min('+w+'\\,ih):force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos'
@@ -67,6 +86,7 @@ function encode(input,dir,key,mode,limit,crf){
   }
   const asset={...out,mp4,poster,fps,count,key}
   if(count>12)asset.preview=preview(dir,asset)
+  prepareScrub(dir,asset)
   return asset
 }
 export function fragment(config,media,base='./',editor=false){
@@ -80,11 +100,16 @@ export function publish(dir,c,media,slug,editor){
   const write=(file,str)=>fs.writeFileSync(path.join(dir,file),str)
   const html=fragment(c,media,'./',editor)
   const runtime=read('story.js')
+  const persian=/^fa($|-)/i.test(c.lang||'')
+  if(persian)for(const f of ['vazirmatn.woff2','OFL.txt'])fs.copyFileSync(path.join(assets,f),path.join(dir,f))
+  const font=persian?'<style>@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>':''
   write('story.js',c.style?runtime.replace('/* film styles */',read('cinema.css')):runtime)
   write('story.json',JSON.stringify(c,null,2))
   write('media.json',JSON.stringify(media,null,2))
   write('embed.html',fragment(c,media,'./')+'<script defer src="./story.js"></script>')
-  write('index.html','<!doctype html><html lang="'+esc(c.lang||'en')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(c.chapters[0].title)+' | '+esc(c.brand||'ScrollDirector')+'</title><style>body{margin:0;background:'+(c.bg||'#090b12')+'}</style><body>'+html+'<script src="story.js"></script></body></html>')
+  const poster=media.wide.cover||media.wide.poster
+  const hints=media.small?'<link rel="preload" as="image" media="(orientation:portrait)" href="'+esc(media.small.cover||media.small.poster)+'"><link rel="preload" as="image" media="(orientation:landscape)" href="'+esc(poster)+'">':'<link rel="preload" as="image" href="'+esc(poster)+'">'
+  write('index.html','<!doctype html><html lang="'+esc(c.lang||'en')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+hints+font+'<meta name="description" content="'+esc(c.alt||c.chapters[0].text)+'"><title>'+esc(c.chapters[0].title)+' | '+esc(c.brand||'ScrollDirector')+'</title><style>body{margin:0;background:'+(c.bg||'#090b12')+'}</style><body>'+html+'<script src="story.js"></script></body></html>')
   if(slug){
     if(!/^[a-z][a-z0-9-]{0,50}$/.test(slug))throw Error('Use a lowercase WordPress slug')
     write('story.html',fragment(c,media,'__SD_ASSET_URL__'))

@@ -35,6 +35,10 @@ h2{font-size:min(9.1cqw,14svh);font-weight:500;line-height:.91;letter-spacing:-.
 p{font-size:clamp(15px,1.3cqw,23px);line-height:1.52;max-width:34ch;opacity:.76;margin-top:3.5svh;text-wrap:pretty}
 :host([dir=rtl]) h2{line-height:1.28;letter-spacing:normal;font-size:min(7cqw,11svh)}
 :host([dir=rtl]) .kicker{letter-spacing:normal}
+:host([lang|=fa]),:host([lang|=fa]) .kicker{font-family:Vazirmatn,Tahoma,sans-serif}
+:host([lang|=fa]) .logo{letter-spacing:normal}
+:host([lang|=fa]) p{line-height:1.9;opacity:.94}
+:host([lang|=fa]) h2{font-weight:750}
 .cta{display:inline-block;margin-top:18px;pointer-events:auto}
 footer{gap:4cqw}
 .move{border:1px solid #ffffff50;width:42px;height:42px;border-radius:100%;display:grid;place-items:center}
@@ -105,6 +109,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
  .group{font-size:11px}
  .open,.cta{padding:7px 10px;margin:0}
 }
+/* film styles */
 </style>
 <section>
 <div class="visual"><img alt=""><video muted playsinline preload="auto" aria-hidden="true"></video><canvas aria-hidden="true"></canvas></div>
@@ -116,6 +121,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
 </header>
 <div class="copy"></div>
 <footer><div class="group"><button class="move" aria-label="Next chapter"><svg aria-hidden="true" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button><span></span></div>
+<button hidden class="play" aria-pressed="false">Play film</button>
 <div class="meter"></div><div class="counter" dir="ltr"></div></footer>
 </section>
 <dialog aria-label="Timeline editor"><header><h3>Timeline</h3><button class="close">Done</button></header>
@@ -142,6 +148,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       const on=(el,type,fn)=>el.addEventListener(type,fn,{passive:true,signal:abort.signal})
       for(const [key,value] of Object.entries({bg:'#090b12',ink:'#ffffff',accent:'#90e6ff'}))this.style.setProperty('--'+key,c[key]||value)
       stage.classList.toggle('cover',c.layout==='cover')
+      if(c.style)stage.classList.add('film',c.style)
       stage.classList.toggle('sculpture',Boolean(c.gallery))
       poster.alt=c.alt||''
       q('.logo span').textContent=c.brand||'ScrollDirector'
@@ -157,37 +164,72 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       const state=this.stats={target:0,shown:null,mode:'poster',cache:0,failures:0}
       let asset,epoch=0,raf=0,idx=-1,still=false,desired=-1,shown=-1,direction=1,cap=8,sheet=null,slow=false,settleTimer=0
       const cache=new Map(), pending=new Set()
+      let strip=null, waiting=false, conserve=false, source='', lastTile=-1
+      function previewTarget(){
+        if(!strip||playing||Math.abs(state.target-(state.shown??0))<.015)return
+        const n=Math.min(47,Math.floor(state.target*48))
+        if(!canvas.hidden&&n===lastTile)return
+        const w=strip.width/8,h=strip.height/6
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        canvas.getContext('2d').drawImage(strip,n%8*w,Math.floor(n/8)*h,w,h,0,0,w,h)
+        canvas.hidden=false
+        shown=-1
+        lastTile=n
+        state.previewSamples++
+        state.shown=(n+.5)/48
+      }
+      function prime(){
+        if(!video.hasAttribute('src')){
+          video.src=base+source
+          video.muted=true
+        }
+      }
       function showVideo(){
         state.mode='video'
         video.hidden=false
         video.style.opacity=0
-        video.src=base+asset.mp4
-        video.muted=true
-        canvas.hidden=true
+        if(!asset.strip)prime()
+        seek()
+      }
+      let playing=false, playbackFrame=0
+      const play=q('.play')
+      function stopPlayback(){
+        if(!playing)return
+        playing=false
+        cancelAnimationFrame(playbackFrame)
+        video.pause()
+        play.setAttribute('aria-pressed','false')
+        play.textContent='Play film'
       }
       function seek(){
-        if(state.mode!=='video'||video.seeking||video.readyState<2)return
+        if(playing||state.mode!=='video')return
+        previewTarget()
+        if(!video.hasAttribute('src')&&state.target>0&&!conserve&&!waiting)prime()
+        if(video.seeking||video.readyState<2)return
         const end=Math.max(0,video.duration-1/asset.fps), time=end*state.target
         if(Math.abs(time-video.currentTime)>.5/asset.fps)video.currentTime=time
-        else state.shown=end?video.currentTime/end:0
+        else{
+          state.shown=end?video.currentTime/end:0
+          video.style.opacity=1
+          canvas.hidden=true
+        }
       }
-      on(video,'loadeddata',()=>{if(state.mode==='video'){video.style.opacity=1;state.shown=0;seek()}})
-      on(video,'seeked',()=>{
-        if(state.mode!=='video')return
-        state.shown=clamp(video.currentTime/Math.max(.001,video.duration-1/asset.fps))
-        seek()
-      })
-      on(video,'error',()=>{if(state.mode==='video'){video.hidden=true;state.failures++;state.mode='poster';state.shown=null}})
+      on(video,'loadeddata',seek)
+      on(video,'seeked',seek)
+      on(video,'playing',()=>{if(playing){video.style.opacity=1;canvas.hidden=true}})
+      on(video,'error',()=>{if(state.mode==='video'){stopPlayback();play.hidden=true;video.hidden=true;state.failures++;state.mode='poster';state.shown=null}})
       function pump(){
-        if(state.mode!=='frames'||desired<0)return
+        if(state.mode!=='frames'||desired<0||waiting)return
         const hit=cache.get(desired)
         if(hit&&shown!==desired){
           if(canvas.width!==hit.width||canvas.height!==hit.height){canvas.width=hit.width;canvas.height=hit.height}
           canvas.getContext('2d').drawImage(hit,0,0)
           canvas.hidden=false
           shown=desired
+          lastTile=-1
           state.shown=desired/Math.max(1,asset.count-1)
         }
+        if(!hit)previewTarget()
         // During a network stall, use a small contact sheet. Never clear a good
         // image while waiting for the full resolution replacement.
         if(!hit && sheet && Math.abs(state.target-(state.shown??0))>.04){
@@ -200,7 +242,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
           shown=-1
           canvas.hidden=false
         }
-        if(slow&&sheet&&settleTimer)return
+        if(slow&&(sheet||strip)&&settleTimer)return
         const list=slow?[desired]:[desired,desired+direction,desired-direction,desired+2*direction,desired+3*direction,desired-2*direction]
         for(const f of list){
           if(pending.size>=3)break
@@ -226,7 +268,8 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       }
       const drawCopy=i=>{
         const s=chapters[i],article=document.createElement('article')
-        for(const [tag,text] of [['div',c.label],['h2',s.title],['p',s.text]]){
+        if(c.style)article.classList.add(s.place||(i?'low':'lead'))
+        for(const [tag,text] of [['div',s.label??c.label],['h2',s.title],['p',s.text]]){
           if(!text)continue
           const el=document.createElement(tag)
           if(tag==='div')el.className='kicker'
@@ -241,6 +284,29 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       const distance=()=>Math.max(1,this.offsetHeight-stage.offsetHeight)
       const top=()=>parseFloat(getComputedStyle(stage).top)||0
       const jump=(p,smooth=true)=>window.scrollBy({top:this.getBoundingClientRect().top-top()+p*distance(),behavior:smooth?'smooth':'instant'})
+      // The play control advances the same page. Any user gesture returns control.
+      function follow(){
+        if(!playing)return
+        const p=clamp(video.currentTime/Math.max(.001,video.duration-1/asset.fps))
+        state.shown=p
+        jump(p,false)
+        if(p===1||video.ended){stopPlayback();schedule();return}
+        playbackFrame=requestAnimationFrame(follow)
+      }
+      on(play,'click',async()=>{
+        if(playing){stopPlayback();return}
+        if(state.mode!=='video')return
+        prime()
+        const start=state.target>.998?0:state.target
+        video.currentTime=start*Math.max(0,asset.duration-1/asset.fps)
+        playing=true
+        play.setAttribute('aria-pressed','true')
+        play.textContent='Pause'
+        try{await video.play();if(playing)follow()}catch{stopPlayback()}
+      })
+      for(const type of ['wheel','touchstart','keydown'])on(window,type,stopPlayback)
+      on(stage,'pointerdown',e=>{if(!play.contains(e.target))stopPlayback()})
+      on(document,'visibilitychange',()=>{if(document.hidden)stopPlayback()})
       function update(){
         raf=0
         if(still)return
@@ -250,7 +316,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
           const f=Math.round(p*(asset.count-1))
           if(f!==desired){
             direction=f>desired?1:-1;desired=f
-            if(slow&&sheet){
+            if(slow&&(sheet||strip)){
               clearTimeout(settleTimer)
               settleTimer=setTimeout(()=>{settleTimer=0;pump()},110)
             }
@@ -258,10 +324,19 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
           }
         }else seek()
         const i=chapters.findLastIndex(s=>s.at<=p+.0005)
+        if(c.style){
+          const end=chapters[i+1]?.at??1
+          const t=clamp((p-chapters[i].at)/(end-chapters[i].at))
+          stage.dataset.place=chapters[i].place||(i?'low':'lead')
+          stage.style.setProperty('--beat',t)
+          const fadeIn=i?clamp(.86+2*t):1
+          const fadeOut=i===chapters.length-1?1:clamp(.84+(1-t)*5)
+          stage.style.setProperty('--visibility',dialog.open?1:Math.min(fadeIn,fadeOut))
+        }
         if(idx!==i){
           idx=i
           q('.copy').replaceChildren(drawCopy(i))
-          if(!dialog.open&&p>0&&p<1)q('article').animate([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'})
+          if(!dialog.open&&p>0&&p<1)q('article').animate([{opacity:.36,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out'})
           q('.counter').textContent=pad(i+1)+' / '+pad(chapters.length)
           all('.marker').forEach((el,j)=>j===i?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'))
         }
@@ -278,14 +353,20 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       const schedule=()=>{if(!raf&&!still)raf=requestAnimationFrame(update.bind(this))}
       const size=()=>{this.style.height=(100+100*(c.distance||4))+'svh'}
       const reset=()=>{
+        stopPlayback()
+        play.hidden=true
         epoch++
-        sheet=null;slow=false;clearTimeout(settleTimer);settleTimer=0;state.previewSamples=0
+        sheet=strip=null;waiting=false;lastTile=-1;slow=false;clearTimeout(settleTimer);settleTimer=0;state.previewSamples=0
         pending.clear();cache.clear();idx=desired=shown=-1
         Object.assign(state,{shown:null,cache:0,mode:'poster'})
         const net=navigator.connection, low=net?.saveData||/2g/.test(net?.effectiveType)||navigator.deviceMemory<=2
-        asset=media.small&&(low||innerWidth<=740||innerHeight>innerWidth)?media.small:media.wide
+        const portraitCut=media.small&&media.small.height>media.small.width&&media.wide.width>=media.wide.height
+        asset=media.small&&(innerHeight>innerWidth||(!portraitCut&&(low||innerWidth<=740)))?media.small:media.wide
         state.variant=asset.key
-        poster.src=base+asset.poster
+        conserve=!!(net?.saveData||/2g/.test(net?.effectiveType))
+        source=asset.lite&&(low||innerWidth<960||!(net?.downlink>=7))?asset.lite:asset.mp4
+        poster.fetchPriority='high'
+        poster.src=base+(asset.cover||asset.poster)
         video.hidden=canvas.hidden=true
         video.removeAttribute('src');video.load()
         still=reduced.matches||innerHeight<300
@@ -296,16 +377,35 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
         size()
         if(still){q('.copy').replaceChildren(...chapters.map((_,i)=>drawCopy(i)));return}
         cap=Math.max(6,Math.min(16,Math.floor(48*1024**2/(4*asset.width*asset.height))))
-        if(net?.saveData||/2g/.test(net?.effectiveType)){state.mode='poster'}
+        if(asset.strip){
+          const image=new Image(),id=epoch
+          waiting=true
+          slow=!!(net?.downlink<3||net?.effectiveType==='3g')
+          function resume(){
+            if(id!==epoch)return
+            waiting=false
+            if(state.mode==='frames')pump()
+            else seek()
+          }
+          image.onload=()=>{if(id===epoch){strip=image;resume()}}
+          image.onerror=resume
+          image.fetchPriority='high'
+          image.src=base+asset.strip
+          state.shown=0
+          // A stalled strip must never prevent an ordinary video seek.
+          setTimeout(resume,1500)
+        }
+        if(conserve&&!asset.strip){state.mode='poster'}
         else if(asset.count&&!low&&navigator.hardwareConcurrency!==1){
           state.mode='frames'
-          if(asset.preview){
+          if(asset.preview&&!asset.strip){
             const image=new Image(),id=epoch
             image.onload=()=>{if(id===epoch){sheet=image;pump()}}
             image.src=base+asset.preview
           }
         }
         else showVideo()
+        play.hidden=!c.style||state.mode!=='video'
         schedule()
       }
       function controls(){
@@ -315,11 +415,16 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
         const marker=document.createElement('button')
         marker.className='marker'
         marker.setAttribute('aria-label',s.title)
-        marker.onclick=()=>jump(s.at);q('.meter').append(marker)
+        if(c.style){
+          const caption=document.createElement('span')
+          caption.textContent=pad(i+1)+'   '+(s.cue||s.title)
+          marker.append(caption)
+        }
+        marker.onclick=()=>{stopPlayback();jump(s.at)};q('.meter').append(marker)
         q('select').add(new Option('Chapter '+(i+1),i))
       }
-      on(q('.move'),'click',()=>jump(state.target>=.999?0:(chapters[idx+1]?.at??1)))
       }
+      on(q('.move'),'click',()=>jump(state.target>=.999?0:(chapters[idx+1]?.at??1)))
       controls()
       const dialog=q('dialog'), select=q('select'), pos=q('[type=range]'), length=q('[type=number]'), [title,text]=all('textarea')
       let phone
@@ -399,7 +504,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
         if(width!==innerWidth||portrait!==(innerHeight>innerWidth)){width=innerWidth;portrait=innerHeight>innerWidth;reset()}
         else schedule()
       })
-      this.stop=()=>{epoch++;clearTimeout(settleTimer);abort.abort();cancelAnimationFrame(raf);video.removeAttribute('src');video.load()}
+      this.stop=()=>{stopPlayback();epoch++;clearTimeout(settleTimer);abort.abort();cancelAnimationFrame(raf);video.removeAttribute('src');video.load()}
       reset()
     }
     disconnectedCallback(){this.wait?.disconnect();this.stop?.();this.run=null}

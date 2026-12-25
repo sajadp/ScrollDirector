@@ -19,6 +19,9 @@ try{
   for(const [scene,{frames}] of Object.entries(media)){
     await page.goto(web.url+scene+'/')
     await page.waitForFunction(()=>document.querySelector('sd-story')?.stats?.shown===0)
+    // The player defers the first MP4 request until the visitor moves.
+    await page.evaluate(()=>scrollTo(0,innerHeight*.25))
+    await page.waitForFunction(()=>document.querySelector('sd-story').shadowRoot.querySelector('video').readyState>=2)
     for(let i=0;i<frames;i++){
       const target=i/(frames-1)
       const sample=await page.evaluate(async p=>{
@@ -29,7 +32,7 @@ try{
         do{
           await new Promise(requestAnimationFrame)
           if(performance.now()>deadline)throw Error('Seek timed out at '+p)
-        }while(v.seeking||v.readyState<2||Math.abs(el.stats.target-p)>.0009||Math.abs(el.stats.shown-p)>.003)
+        }while(v.seeking||v.readyState<2||!el.shadowRoot.querySelector('canvas').hidden||Math.abs(el.stats.target-p)>.0009||Math.abs(el.stats.shown-p)>.003)
         await new Promise(requestAnimationFrame)
         return {target:p,time:v.currentTime,shown:el.stats.shown,chapter:el.shadowRoot.querySelector('h2').textContent}
       },target)
