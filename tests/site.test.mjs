@@ -75,10 +75,26 @@ test('data saver lets both previews scrub without requesting a video', {timeout:
   const page = await browser.newPage({viewport: {width: 390, height: 844}})
   const videos = []
   page.on('request', r => { if (r.url().endsWith('.mp4')) videos.push(r.url()) })
-  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {
-    value: {saveData: true, effectiveType: '2g'}
-  }))
-  await page.goto(web.url)
+  // Simulate a WebP header arriving well before the body, while the user scrolls.
+  let releaseSheet
+  const delayed = new Promise(resolve => { releaseSheet = resolve })
+  await page.route('**/sonora/small-strip.webp', async route => {
+    await delayed
+    await route.continue()
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', {value: {saveData: true, effectiveType: '2g'}})
+    const NativeImage = window.Image
+    window.Image = function () {
+      const img = new NativeImage()
+      for (const [key, value] of [['naturalWidth', 656], ['naturalHeight', 876]]) {
+        Object.defineProperty(img, key, {configurable: true, value})
+        img.addEventListener('load', () => { delete img[key] }, {once: true})
+      }
+      return img
+    }
+  })
+  await page.goto(web.url, {waitUntil: 'domcontentloaded'})
   assert.ok((await page.locator('.shot img').evaluate(el => el.currentSrc)).endsWith('sonora-small.webp'))
   for (const [section, stage] of [['.opening', '.stage-audio'], ['.reel', '.stage']]) {
     await page.evaluate(([section, stage]) => {
@@ -86,7 +102,14 @@ test('data saver lets both previews scrub without requesting a video', {timeout:
       scrollTo(0, area.offsetTop + (area.offsetHeight - document.querySelector(stage).offsetHeight) * .5)
     }, [section, stage])
     const frame = page.locator(section + ' canvas')
+    if (section === '.opening') {
+      await page.waitForSelector('.opening.manual')
+      const waiting = await frame.isHidden()
+      releaseSheet()
+      assert.ok(waiting, 'keep the poster visible until the sheet is usable')
+    }
     await frame.waitFor({state: 'visible', timeout: 5000})
+    assert.ok(await frame.evaluate(el => el.getContext('2d').getImageData(0,0,1,1).data[3] > 0))
     const middle = await frame.evaluate(el => el.toDataURL())
     await page.evaluate(() => scrollBy(0, -250))
     await page.waitForFunction(([selector, previous]) =>

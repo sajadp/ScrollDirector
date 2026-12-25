@@ -109,7 +109,9 @@ function contactSheet(canvas) {
   let image, index = -1, target = 0
   function paint() {
     const n = Math.min(47,Math.floor(target * 48))
-    if (!image?.naturalWidth || !canvas.hidden && n === index) return
+    // The WebP header can expose dimensions before the pixels are available.
+    // Only cache a tile after the full sheet has arrived.
+    if (!image?.complete || !image.naturalWidth || (!canvas.hidden && n === index)) return
     const w = image.naturalWidth / 8, h = image.naturalHeight / 6
     canvas.width = w
     canvas.height = h
@@ -120,6 +122,7 @@ function contactSheet(canvas) {
   let wanted=false
   return {
     load(path) {
+      index = -1
       image = new Image()
       image.onload = () => { if(wanted) paint() }
       image.src = path
