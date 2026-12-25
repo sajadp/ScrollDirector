@@ -1,1 +1,124 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=vanta/index.html"><title>ScrollDirector</title><a href="vanta/index.html">Open Vanta</a></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScrollDirector — Codex skill for scroll-driven video websites</title>
+  <meta name="description" content="Turn MP4s into scroll-driven websites with ScrollDirector, an open-source Codex skill. Try seven demos, edit chapter timing and test video scrubbing on mobile.">
+  <meta name="author" content="Sajad Parvaneh">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="preload" as="image" href="vanta/wide.jpg" fetchpriority="high">
+  <meta name="theme-color" content="#101116">
+  <link rel="canonical" href="https://sajadp.github.io/ScrollDirector/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 32'%3E%3Cpath stroke='%23fa572c' stroke-width='3' d='M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sajadp.github.io/ScrollDirector/">
+  <meta property="og:title" content="ScrollDirector — Scroll-driven video for Codex">
+  <meta property="og:description" content="Try seven interactive stories, adjust the timeline and turn your own video into a scroll-driven page.">
+  <meta property="og:image" content="https://sajadp.github.io/ScrollDirector/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ScrollDirector with a red Vanta roadster from the automotive demo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ScrollDirector — A Codex skill for scroll-driven video">
+  <meta name="twitter:description" content="Explore the demos, edit chapters in your browser and check media playback with Playwright.">
+  <meta name="twitter:image" content="https://sajadp.github.io/ScrollDirector/share.jpg">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "ScrollDirector",
+    "url": "https://sajadp.github.io/ScrollDirector/",
+    "codeRepository": "https://github.com/sajadp/ScrollDirector",
+    "description": "Open-source Codex skill and command-line tools for creating and testing scroll-driven video pages.",
+    "author": {"@type": "Person", "name": "Sajad Parvaneh", "url": "https://sajadparvaneh.ir/", "sameAs": "https://github.com/sajadp"},
+    "license": "https://github.com/sajadp/ScrollDirector/blob/main/LICENSE",
+    "image": "https://sajadp.github.io/ScrollDirector/share.jpg",
+    "programmingLanguage": "JavaScript",
+    "runtimePlatform": "Node.js 20+",
+    "version": "0.2.0"
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#install">Skip to installation</a>
+<main>
+<div class="reel">
+  <div class="stage">
+    <div class="visual" aria-hidden="true">
+      <video muted playsinline preload="none" poster="vanta/wide.jpg" width="1120" height="630" data-src="roadster.mp4"></video>
+    </div>
+    <header class="wrap">
+      <a class="brand" href="./" aria-label="ScrollDirector home"><svg viewBox="0 0 34 32" width="36" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11"/></svg>ScrollDirector</a>
+      <nav aria-label="Main"><a href="#examples">Demos</a><a href="#editor">Editor</a><a href="#install">Install</a><a lang="fa" href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md">فارسی</a></nav>
+      <a class="outline" href="https://github.com/sajadp/ScrollDirector">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="wrap intro">
+      <p class="eyebrow"><i></i> Open-source Codex skill</p>
+      <h1>Scroll-driven<br>video<span>.</span></h1>
+      <p class="lede">Turn an MP4 into a website that plays forward and backward as you scroll. Set the chapters, choose a mobile cut and test every transition.</p>
+      <div class="actions"><a class="button" href="vanta/">Open Vanta <span aria-hidden="true">↗</span></a><a href="#install">Install skill <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="transport wrap" hidden>
+      <label for="playhead" class="eyebrow">Scrub preview</label>
+      <input id="playhead" type="range" min="0" max="239" value="0" aria-label="Vanta preview frame">
+      <output for="playhead" aria-live="off">00:00</output>
+      <span class="eyebrow end">Vanta &nbsp; / &nbsp; 24 fps</span>
+    </div>
+  </div>
+</div>
+<section class="wrap films" id="examples" aria-labelledby="gallery-title">
+  <p class="eyebrow"><i></i> Interactive demos</p>
+  <h2 id="gallery-title">Three films. Your pace.</h2>
+  <p class="body">Scroll in either direction or press Play film. Each story has five chapters and a separate portrait cut. A 3D renderer made the footage. ScrollDirector encoded the clips and built the interactive pages.</p>
+  <div class="shelf">
+    <a href="vanta/"><img src="vanta/wide.jpg" alt="Red open-top Vanta concept car" width="1920" height="1080" loading="lazy"><strong>Vanta <span>↗</span></strong><p>Follow the front fender into the cockpit.</p></a>
+    <a href="sonora/"><img src="sonora/wide.jpg" alt="Gold and black headphones before the ear cup separates" width="1920" height="1080" loading="lazy"><strong>Sonora <span>↗</span></strong><p>Take an ear cup apart, layer by layer.</p></a>
+    <a href="talus/"><img src="talus/wide.jpg" alt="A city breaking through clouds above illuminated gates" width="1920" height="1080" loading="lazy"><strong>Talus <span>↗</span></strong><p>Dive between towers and through two gates.</p></a>
+  </div>
+  <div class="more">More experiments <a href="phase/">Phase</a> <a href="bloom/">Bloom</a> <a href="orbit/">Orbit</a> <a href="fa/" lang="fa" dir="rtl">دموی فارسی</a></div>
+</section>
+<section class="workshop" id="editor" aria-labelledby="editor-title">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow"><i></i> Visual timeline editor</p>
+      <h2 id="editor-title">Choose the moment.</h2>
+      <p>Open Phase on desktop and select <b>Edit timeline</b>. Move chapter two from 34% to 45%. Check where the loop crosses in the phone preview, then export your story as JSON. You can revise the copy and timing without encoding the video again.</p>
+      <a class="inline" href="phase/">Try the editor in Phase ↗</a>
+    </div>
+    <a href="phase/"><img src="editor.jpg" width="1376" height="840" alt="Phase timeline controls alongside the phone preview" loading="lazy"></a>
+  </div>
+</section>
+<section class="wrap split" id="install" aria-labelledby="install-title">
+  <div>
+    <p class="eyebrow"><i></i> Quick start</p>
+    <h2 id="install-title">Install in Codex.</h2>
+    <p>Use Node.js 20+, FFmpeg and ffprobe for local video builds. The exported site runs on plain HTML, CSS and JavaScript.</p>
+    <a class="button" href="https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip">Download skill ZIP <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="steps">
+    <h3>1. Extract the skill</h3>
+    <p>Place the <code>scrolldirector</code> folder inside <code>.agents/skills/</code> in your project. Check that the folder contains <code>SKILL.md</code>.</p>
+    <h3>2. Add your clips</h3>
+    <p>Save your wide and portrait files in the project. Start a new Codex session and try this prompt with your own filenames.</p>
+    <blockquote>$scrolldirector Build a three-chapter scroll story from desktop.mp4 and portrait.mp4. Give me an editable preview and test forward and reverse playback.</blockquote>
+    <button id="copy" hidden>Copy prompt</button> <a class="inline" href="https://github.com/sajadp/ScrollDirector#build-your-own-page">CLI guide ↗</a>
+  </div>
+</section>
+<section class="wrap split notes" aria-labelledby="video-title">
+  <div>
+    <p class="eyebrow"><i></i> Playback lab</p>
+    <h2 id="video-title">MP4 or WebP?</h2>
+  </div>
+  <div>
+    <p>In one throttled phone simulation of Phase, the MP4 transferred 351 KiB. WebP frames with preview tiles used 802 KiB and followed the scroll more closely. The 95th percentile gap between scroll and media progress fell from 71.80 to 3.92 percentage points.</p>
+    <p>Try both with your own footage. This comparison used headless Edge on Windows with 4× CPU slowdown, 90 ms simulated latency and a 600 KB/s download limit.</p>
+    <div class="more"><a href="scroll-driven-video/">Build a scroll-driven page →</a><a href="lab/">Playback report ↗</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap more">ScrollDirector by <a href="https://sajadparvaneh.ir/">Sajad Parvaneh</a><a href="https://github.com/sajadp/ScrollDirector">Source code</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/FILMS.md">How we made the films</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/LICENSE">MIT license</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md" lang="fa" dir="rtl">راهنمای فارسی</a></div></footer>
+</body>
+</html>

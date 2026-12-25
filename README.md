@@ -1,26 +1,28 @@
-# ScrollDirector
+# ScrollDirector — Scroll-driven video for Codex
 
-**A Codex skill for turning video into scroll-driven websites.** Set chapter beats in a browser, preview a separate portrait cut, and measure how closely the frames follow the scroll.
+**Turn an MP4 into a scroll-driven website.** This open-source Codex skill pairs a visual timeline editor with a responsive video player and Playwright tests for forward and reverse scrolling.
 
-![Browser capture of Vanta, Sonora and Talus, showing the roadster, headphone assembly and flight through the city](films.gif)
+[**Explore the live demos**](https://sajadp.github.io/ScrollDirector/) · [**Install in Codex**](#install-the-codex-skill) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip) · [فارسی](README.fa.md)
 
-[فارسی](README.fa.md) · [Skill instructions](skills/scrolldirector/SKILL.md) · [Example measurements](docs/lab/report.json) · [MIT](LICENSE)
+[![Browser capture of Vanta, Sonora and Talus, showing the roadster, headphone assembly and flight through the city](films.gif)](https://sajadp.github.io/ScrollDirector/)
+
+[Skill instructions](skills/scrolldirector/SKILL.md) · [Example measurements](docs/lab/report.json) · [MIT](LICENSE)
 
 Bring a video and a short brief. ScrollDirector prepares the media locally and exports plain HTML, CSS and JavaScript. You can host the result as a standalone page or add a single section to an existing site.
 
 ## Try the films
 
-Download or clone this repository. Open **docs/index.html** directly, or run `npm start` with Node.js 20+ and open [the gallery](http://127.0.0.1:4173/). No package install is needed for the gallery.
+Open any live demo below. You can also try the [interactive preview](https://sajadp.github.io/ScrollDirector/) without downloading the repository.
 
 Scroll forward and back, jump to a chapter or press **Play film**. Scroll again to take control. The three top links switch scenes.
 
 | Film | Shot to try | Recipe |
 | --- | --- | --- |
-| [Vanta](docs/vanta/index.html) · 10 s | Move from the wheel arch over the open cockpit and into the driver's seat. | [Track](examples/vanta.json) |
-| [Sonora](docs/sonora/index.html) · 9 s | Separate the ear cup layers, then reverse to put them back together. | [Edition](examples/sonora.json) |
-| [Talus](docs/talus/index.html) · 11 s | Drop through the cloud layer and steer the camera forward through the lit gates. | [Passage](examples/talus.json) |
+| [Vanta](https://sajadp.github.io/ScrollDirector/vanta/) · 10 s | Move from the wheel arch over the open cockpit and into the driver's seat. | [Track](examples/vanta.json) |
+| [Sonora](https://sajadp.github.io/ScrollDirector/sonora/) · 9 s | Separate the ear cup layers, then reverse to put them back together. | [Edition](examples/sonora.json) |
+| [Talus](https://sajadp.github.io/ScrollDirector/talus/) · 11 s | Drop through the cloud layer and steer the camera forward through the lit gates. | [Passage](examples/talus.json) |
 
-**What ScrollDirector made.** The skill CLI encoded two cuts per story and generated the interactive pages, chapter navigation, timeline editor and playback controls. A separate [3D renderer](tools/films) made the source footage. The products and city are fictional. The GIF contains excerpts captured by stepping through the pages in a browser. See [the build and verification guide](FILMS.md) for reproduction instructions.
+The skill CLI encoded two cuts per story and generated the interactive pages, chapter navigation, timeline editor and playback controls. A separate [3D renderer](tools/films) made the source footage. The products and city are fictional. The GIF contains excerpts captured by stepping through the pages in a browser. See [the build and verification guide](FILMS.md) for reproduction instructions.
 
 ### Live scroll checks
 
@@ -36,30 +38,37 @@ Error is the gap in percentage points between scroll progress and completed medi
 
 ### Other examples
 
-- [Phase](docs/phase/index.html) uses a bounded WebP sequence and falls back to MP4. **Bloom** and **Orbit** use native video seeking.
-- [The Persian example](docs/fa/index.html) uses a separate portrait cut and right-to-left layout. [The lab](docs/lab/index.html) includes screenshots and per-sample traces. Open these files locally or through a static host.
+- [Phase](https://sajadp.github.io/ScrollDirector/phase/) uses a bounded WebP sequence and falls back to MP4. [Bloom](https://sajadp.github.io/ScrollDirector/bloom/) and [Orbit](https://sajadp.github.io/ScrollDirector/orbit/) use native video seeking.
+- [The Persian example](https://sajadp.github.io/ScrollDirector/fa/) uses a separate portrait cut and right-to-left layout. [The lab](https://sajadp.github.io/ScrollDirector/lab/) includes screenshots and per-sample traces.
 
 ## Try a real edit
 
-Open [Phase](docs/phase/index.html) and select **Edit timeline** on a desktop. Select **Chapter 2** and open **Phone view**. Move the chapter start from 34% to 45% and watch where the knot crosses itself. Change the headline, then export the updated story. You can reuse the same media files for every revision.
+Open [Phase](https://sajadp.github.io/ScrollDirector/phase/) and select **Edit timeline** on a desktop. Select **Chapter 2** and open **Phone view**. Move the chapter start from 34% to 45% and watch where the knot crosses itself. Change the headline, then export the updated story. You can reuse the same media files for every revision.
 
 ![Chapter two in the desktop editor and the phone preview](docs/editor.jpg)
 
 ## Install the Codex skill
 
-From the repository root, run one command:
+**Small download.** [Get the skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip) and extract the `scrolldirector` folder into your project's `.agents/skills/` directory. The resulting path should be `.agents/skills/scrolldirector/SKILL.md`. This download skips all demo videos.
+
+**Install for your account.** With Git and Node.js 20+ installed, run these commands to fetch the installer and the skill without downloading the gallery.
 
 ```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/sajadp/ScrollDirector.git
+cd ScrollDirector
+git sparse-checkout set tools skills/scrolldirector
 node tools/install.mjs
 ```
 
-This copies only `skills/scrolldirector` into `$CODEX_HOME/skills` or `~/.codex/skills`. It refuses to overwrite an existing installation. For a project-only install, copy that same folder under `.agents/skills/` in your project instead. Start a new Codex session and try:
+This copies only `skills/scrolldirector` into `$CODEX_HOME/skills` or `~/.codex/skills`. It refuses to overwrite an existing installation. If you already have the full repository, run only the last command from its root. Start a new Codex session and try this prompt.
 
 > $scrolldirector Turn my desktop.mp4 and portrait.mp4 into a three-chapter story. Keep the existing navigation and checkout intact. Give me an editable preview, test both scroll directions and show me the report.
 
 For other agents using the SKILL.md convention, the entire skill is in [one directory](skills/scrolldirector). The CLI also runs independently.
 
 ## Build your own page
+
+New to scrollytelling? [Build a scroll-driven page with Codex and compare MP4 with WebP](https://sajadp.github.io/ScrollDirector/scroll-driven-video/) using a six-second clip included in this repository.
 
 Install Node.js 20+, FFmpeg and ffprobe on PATH. Use a build with libx264 and libwebp. Start from [the example JSON](skills/scrolldirector/assets/example.json) and change the copy and chapter positions.
 
@@ -69,7 +78,7 @@ node skills/scrolldirector/scripts/sd.mjs build --input my-video.mp4 --story ski
 node skills/scrolldirector/scripts/sd.mjs serve preview
 ```
 
-Open the printed address. Add or remove chapters, edit their start positions and copy, change the scroll length, and check the phone preview. Export the JSON as `revised.json` into the project directory. Reuse the prepared media without transcoding:
+Open the printed address. Add or remove chapters, edit their start positions and copy, change the scroll length, and check the phone preview. Export the JSON as `revised.json` into the project directory. Reuse the prepared media without transcoding.
 
 ```sh
 node skills/scrolldirector/scripts/sd.mjs edit preview --story revised.json --out final
@@ -104,7 +113,7 @@ Use Python 3.9+ for the ZIP step. Upload the ZIP to a staging installation, acti
 
 </details>
 
-## Measure playback
+## Test video scrubbing with Playwright
 
 Playwright is only needed for browser tests, capture and auditing. Use `--channel msedge` or `--channel chrome` to select an installed browser instead of installing Chromium.
 
@@ -130,10 +139,12 @@ The sequence spent more bandwidth. During stalls, it used a softer tile while wa
 
 ## Development
 
+For the tests and gallery, use a full checkout. If you used the sparse install above, run `git sparse-checkout disable` first.
+
 - `npm run demo` refreshes the three gallery pages. In a clean checkout without their build folders, it renders the original sculptures in [tools/sculpture.mjs](tools/sculpture.mjs) and encodes the clips. Rendering is CPU intensive.
 - `node tools/capture.mjs` records the gallery to preview.gif and artifacts/ScrollDirector.mp4. Set SD_CHANNEL to msedge or chrome when using a system browser.
 - Tests cover playback, orientation, fallback, timeline round trips, validation, ranges and trace calculations. The PHP contract test stubs the CMS functions. Check real devices, Safari and the target theme before shipping.
-- For GitHub Pages, serve the repository's docs directory as the site root. The landing page opens Vanta.
+- For an offline gallery, use a full checkout, run `npm start` and open [the local site](http://127.0.0.1:4173/). GitHub Pages serves the same files from `docs/`. The landing page uses a lightweight Vanta preview. Each full story is a separate skill build.
 
 Contributions are welcome. Include the browser, viewport, media dimensions and a short reproducible example with rendering issues. Remove private media and customer information from shared traces.
 

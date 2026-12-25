@@ -14,4 +14,3 @@ for(const [i,name] of names.entries()){
   if(!fs.existsSync(input))await render(i)
   build({story,input,out,limit:1080,mode:i?'video':'auto',editor:true})
 }
-fs.writeFileSync('docs/index.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=vanta/index.html"><title>ScrollDirector</title><a href="vanta/index.html">Open Vanta</a></html>')
