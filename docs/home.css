@@ -183,6 +183,11 @@ footer a:first-child{margin-inline-end:auto}
  .deck{font-size:14px;max-width:39vw}
  .controlbar{padding-bottom:12px}
 }
+/* Keep all three 16:9 layers on the same pixel boundary at ultrawide sizes. */
+@media(min-aspect-ratio: 800/369) and (min-height:395px){
+ .shot-surface{width:round(up,177.7778svh,1px)}
+ .shot img,.shot video,.shot canvas{object-fit:cover}
+}
 @media(max-aspect-ratio:1/1){
  .stage-audio{min-height:635px}
  .stage-audio:before{background:linear-gradient(#eae7df 38%,#eae7dff5 56%,transparent);height:86px;z-index:0}

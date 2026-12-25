@@ -33,14 +33,19 @@ async function holdFrames(page){
     const native=HTMLVideoElement.prototype.requestVideoFrameCallback
     window.framesHeld=[]
     HTMLVideoElement.prototype.requestVideoFrameCallback=function(fn){
-      return native.call(this,(now,meta)=>framesHeld.push(()=>fn(now,meta)))
+      return native.call(this,(now,meta)=>{
+        const run=()=>fn(now,meta)
+        if(window.passFrames)run()
+        else framesHeld.push(run)
+      })
     }
   })
 }
-async function release(page){
-  await page.evaluate(()=>{
+async function release(page,passFrames=false){
+  await page.evaluate(passFrames=>{
+    window.passFrames=passFrames
     for(const run of framesHeld.splice(0))run()
-  })
+  },passFrames)
 }
 
 for(const dpr of [1,2]){
@@ -68,7 +73,9 @@ for(const dpr of [1,2]){
     }
     await page.evaluate(()=>framesHeld.shift()())
     assert.ok(await canvas.isVisible())
-    await release(page)
+    // A held frame can be the decoder's initial frame, before the seek.
+    // Deliver subsequent real callbacks too, including the requested timestamp.
+    await release(page,true)
     await canvas.waitFor({state:'hidden'})
     assert.ok(await clip.evaluate((v,at)=>v.paused&&Math.abs(v.currentTime-at)<.05,at))
     assert.equal(await poster.isVisible(),false)
@@ -112,10 +119,10 @@ async function pixels(page,a,b){
   },[a,b].map(x=>x.toString('base64')))
 }
 
-for(const dpr of [1,2]){
-  test('maximum separation: showing the poster behind the active layer changes zero pixels at DPR '+dpr,async t=>{
+for(const dpr of [1,2])for(const height of [850,855]){
+  test('maximum separation at '+height+'px: showing the poster behind the active layer changes zero pixels at DPR '+dpr,async t=>{
     const page=await open(t,dpr,true)
-    await page.setViewportSize({width:1920,height:850})
+    await page.setViewportSize({width:1920,height})
     await page.goto(web.url)
     // tools/films/sonora.py holds maximum explosion at t=.570-.718.
     // Start with Save-Data for a deterministic zero origin, then opt into HD.
@@ -152,7 +159,7 @@ for(const dpr of [1,2]){
         const dir=process.env.SD_PIXEL_ARTIFACTS
         mkdirSync(dir,{recursive:true})
         for(const [name,data] of Object.entries({normal,visible,hidden,duplicate})){
-          writeFileSync(join(dir,mode+'-'+dpr+'x-'+name+'.png'),data)
+          writeFileSync(join(dir,mode+'-'+dpr+'x-'+height+'-'+name+'.png'),data)
         }
       }
       assert.ok(control>1000,'crop must detect a leaked poster')
