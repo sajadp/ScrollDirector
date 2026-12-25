@@ -80,21 +80,21 @@ if (video.canPlayType('video/mp4')) {
   update()
 }
 
-const copy = document.querySelector('#copy')
-if (navigator.clipboard) {
+for (const copy of document.querySelectorAll('[data-copy]')) {
+  const prompt = document.getElementById(copy.dataset.copy)
+  const fa = copy.closest('[lang="fa"]')
   copy.hidden = false
   copy.addEventListener('click', async () => {
-    const prompt = document.querySelector('blockquote')
     try {
       await navigator.clipboard.writeText(prompt.textContent)
-      copy.textContent = 'Copied'
+      copy.textContent = fa ? 'کپی شد' : 'Copied'
     } catch {
       const range = document.createRange()
       range.selectNodeContents(prompt)
       const selection = window.getSelection()
       selection.removeAllRanges()
       selection.addRange(range)
-      copy.textContent = 'Select and copy'
+      copy.textContent = fa ? 'متن انتخاب شد، کپی کنید' : 'Selection ready to copy'
     }
   })
 }
@@ -152,12 +152,23 @@ const clip = document.querySelector('#sonora')
 const stageAudio = document.querySelector('.stage-audio')
 const preview = contactSheet(opening.querySelector('canvas'))
 const toggle = opening.querySelector('.toggle')
+const quality = opening.querySelector('.quality')
 const part = opening.querySelector('.part')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = matchMedia('(max-aspect-ratio: 1/1)')
 const beats = [[0,'Headset'],[.15,'Shell'],[.344,'Assembly'],[.62,'Driver'],[.848,'Return']]
 let manual=false, desired=0, origin=0, loop=0, pendingFrame=0, paused=false
 let wantAuto=false
+let useHD, previewTimer
+function selectCut(){
+  const cut = portrait.matches ? 'small' : 'wide'
+  const net = navigator.connection
+  const fast = !saveData && (!net || (net.effectiveType === '4g' && net.downlink >= (portrait.matches ? 5 : 8)))
+  const hd = useHD ?? fast
+  clip.dataset.src = 'sonora/' + cut + (hd ? '.mp4' : '-lite.mp4')
+  quality.setAttribute('aria-pressed',String(hd))
+  quality.title = hd ? 'Switch to a smaller download' : 'Load the original ' + (portrait.matches ? '720p' : '1080p') + ' film'
+}
 const travel=()=>Math.max(0,opening.offsetHeight-stageAudio.offsetHeight)
 const ratio=()=>Math.min(1,Math.max(0,scrollY/Math.max(1,travel())))
 const total=215/24
@@ -184,6 +195,8 @@ function tick(){
   loop=requestAnimationFrame(tick)
 }
 function startAuto(){
+  clearTimeout(previewTimer)
+  previewTimer=0
   manual=false
   paused=false
   opening.classList.remove('manual')
@@ -196,10 +209,24 @@ function startAuto(){
 function syncClip(){
   if(!manual)return
   if(Math.abs(read()-desired)>.007||clip.readyState<2||clip.seeking){
-    preview.show(desired)
-    if(!clip.hasAttribute('src')&&!saveData)clip.src=clip.dataset.src
+    // Let a local seek finish before falling back to the low-resolution sheet.
+    // While offline or buffering, still track the most recent scroll position.
+    if(!clip.classList.contains('ready') || !opening.querySelector('canvas').hidden){
+      preview.show(desired)
+    }else if(!previewTimer){
+      previewTimer=setTimeout(()=>{
+        previewTimer=0
+        if(manual)preview.show(desired)
+      },95)
+    }
+    if(!clip.hasAttribute('src')&&!saveData){
+      clip.preload='auto'
+      clip.src=clip.dataset.src
+    }
     if(clip.readyState>=1&&!clip.seeking&&Math.abs(read()-desired)>.007)clip.currentTime=desired*total
   }else{
+    clearTimeout(previewTimer)
+    previewTimer=0
     clip.classList.add('ready')
     preview.clear()
   }
@@ -233,6 +260,8 @@ function followScroll(){
 }
 function mount(){
   stopAuto()
+  clearTimeout(previewTimer)
+  previewTimer=0
   clip.autoplay=false
   clip.removeAttribute('src')
   clip.load()
@@ -242,7 +271,7 @@ function mount(){
   origin=0
   paintDial(0)
   const cut=portrait.matches?'small':'wide'
-  clip.dataset.src='sonora/'+cut+'-lite.mp4'
+  selectCut()
   if(!reduce.matches)preview.load('sonora/'+cut+'-strip.webp')
   if(scrollY>0)followScroll()
   else if(!reduce.matches&&!saveData&&!paused)startAuto()
@@ -250,6 +279,24 @@ function mount(){
 if(clip.canPlayType('video/mp4')){
   document.documentElement.classList.add('live')
   toggle.hidden=false
+  quality.hidden=false
+  quality.addEventListener('click',()=>{
+    const position=manual ? desired : read()
+    const resume=wantAuto
+    useHD=quality.getAttribute('aria-pressed')!=='true'
+    selectCut()
+    clip.classList.remove('ready')
+    clip.preload='auto'
+    clip.src=clip.dataset.src
+    clip.currentTime=position*total
+    if(resume)startAuto()
+    else {
+      if(!manual)origin=position
+      manual=true
+      desired=position
+      syncClip()
+    }
+  })
   clip.addEventListener('playing',()=>{
     if(!wantAuto){clip.pause();return}
     clip.classList.add('ready')

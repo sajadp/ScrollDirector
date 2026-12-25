@@ -59,7 +59,9 @@ img{display:block;width:100%;height:auto;border-radius:6px}
 .workshop .inline{color:var(--accent)}
 .steps h3{margin-bottom:6px;letter-spacing:-.04em}
 code{font-size:.94em;font-family:Consolas,monospace;overflow-wrap:anywhere}
-blockquote{border-left:3px solid var(--accent);margin-bottom:20px;padding:8px 20px;font-size:16px}
+blockquote{border-inline-start:3px solid var(--accent);margin:0 0 20px;padding:8px 20px;font-size:16px;white-space:pre-line}
+.persian blockquote{line-height:2;font-size:17px}
+.persian button{margin:0}
 button{color:white;background:#202124;border:0;border-radius:5px;padding:10px 16px;margin-right:18px}
 button:hover{background:#404144}
 .notes{border-top:1px solid var(--line);align-items:start}
@@ -121,9 +123,15 @@ footer a:first-child{margin-inline-end:auto}
 .persian p{max-width:65ch;line-height:2.1;margin-bottom:20px}
 .opening{background:#eae7df}
 .stage-audio{position:sticky;top:0;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;background:#eae7df;color:#201d1a;height:100svh;min-height:520px;overflow:hidden}
-.stage-audio header{flex-shrink:0}
+.stage-audio header{flex-shrink:0;position:relative}
 .stage-audio .outline{border-color:#27201c60}
 .shot{position:absolute;inset:0 -4% 0 17%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 22%)}
+/* Composite the visible frame first. A mask per layer leaks the still through the film. */
+.shot-surface{position:absolute;inset:0;width:100%;height:100%}
+@media screen{
+ .shot-surface:has(video.ready,canvas:not([hidden])) picture,
+ .shot-surface:has(canvas:not([hidden])) video{visibility:hidden}
+}
 .shot img,.shot video,.shot canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% center;border-radius:0}
 .shot video:not(.ready){opacity:0}
 .direction{padding-bottom:3vh}
@@ -138,6 +146,8 @@ footer a:first-child{margin-inline-end:auto}
 .controlbar{gap:24px;padding-bottom:clamp(20px,4.6svh,64px);font-size:15px;font-weight:600}
 .toggle,.expand{color:inherit;background:transparent;justify-content:center;flex-shrink:0;border:1px solid #271f1860;border-radius:50%;width:46px;height:46px;margin:0;padding:0;line-height:1}
 .toggle[hidden]{display:none}
+.quality{background:transparent;color:inherit;font-size:13px;font-weight:700;letter-spacing:.03em;line-height:1;padding:8px 9px;margin:0;border:1px solid #27201c80;border-radius:6px}
+.quality[aria-pressed=true],.quality:hover{background:#211e1a;color:white}
 .toggle span{font-weight:bold;font-family:Arial,sans-serif}
 .expand{font-size:21px}
 .scrollcue{gap:10px;white-space:nowrap}
@@ -159,13 +169,14 @@ footer a:first-child{margin-inline-end:auto}
  .direction h1{max-width:4.7em}
 }
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:16/10){
- .shot img,.shot video,.shot canvas{inset:50% 0 0;height:57vw;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 85%,transparent)}
+ .shot-surface{inset:50% 0 0;height:57vw;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 85%,transparent)}
 }
 @media(min-aspect-ratio: 2/1),(max-height:520px) and (orientation:landscape){
  .stage-audio{min-height:395px}
  .stage-audio header{height:65px}
  .shot{inset:0 -1% 0 19%}
- .shot img,.shot video,.shot canvas{object-fit:contain;mask-image:linear-gradient(90deg,#000 86%,transparent)}
+ .shot-surface{width:min(100%,177.7778svh);left:58%;transform:translateX(-58%);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 89%,transparent)}
+ .shot img,.shot video,.shot canvas{object-fit:contain}
  .direction h1{font-size:min(7vw,12svh)}
  .direction .actions{margin-top:12px}
  .direction{padding:0}
@@ -174,9 +185,10 @@ footer a:first-child{margin-inline-end:auto}
 }
 @media(max-aspect-ratio:1/1){
  .stage-audio{min-height:635px}
- .stage-audio:before{background:linear-gradient(#eae7df 32%,#eae7dff5 48%,transparent);height:96px}
+ .stage-audio:before{background:linear-gradient(#eae7df 38%,#eae7dff5 56%,transparent);height:86px;z-index:0}
  .shot{inset:0;mask-image:linear-gradient(transparent 1%,#000 10%,#000 53%,transparent 69%)}
- .shot img,.shot video,.shot canvas{object-position:center 21%;object-fit:cover;height:min(90svh,178vw);min-height:480px}
+ .shot img,.shot video,.shot canvas{object-position:center 21%;object-fit:cover}
+ .shot-surface{top:min(7svh,58px);height:min(87svh,174vw);min-height:460px}
  .stage-audio header{height:72px}
  .stage-audio nav{display:flex;margin-inline-start:auto;margin-inline-end:18px}
  .stage-audio nav a:not([lang]){display:none}
@@ -185,18 +197,20 @@ footer a:first-child{margin-inline-end:auto}
  .deck{font-size:clamp(15px,1.9svh,18px);max-width:460px}
  .byline{font-size:14px}
  .direction .actions{margin-top:16px}
- .controlbar{gap:13px;font-size:13px;padding-bottom:3svh}
+ .controlbar{gap:10px;font-size:13px;padding-bottom:3svh}
+ .quality{font-size:12px;padding:8px 6px}
  .controlbar .expand{display:none}
  .toggle{width:41px;height:41px}
  .part{min-width:82px}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio: 59/100){
- .shot img,.shot video,.shot canvas{object-fit:contain;height:88svh;min-height:440px;mask-image:linear-gradient(90deg,transparent 15%,#000 26%,#000 76%,transparent 86%)}
+ .shot img,.shot video,.shot canvas{object-fit:contain}
+ .shot-surface{height:88svh;min-height:440px;mask-image:linear-gradient(90deg,transparent 15%,#000 26%,#000 76%,transparent 86%)}
 }
 @media(max-height:650px) and (orientation:portrait){
  .stage-audio{min-height:565px}
  .stage-audio header{height:60px}
- .shot img,.shot video,.shot canvas{min-height:0;height:79svh}
+ .shot-surface{min-height:0;height:79svh}
  .shot{mask-image:linear-gradient(transparent,#000 15%,#000 46%,transparent 55%)}
  .stage-audio .deck{font-size:14px;line-height:1.4}
  .stage-audio .byline{display:none}

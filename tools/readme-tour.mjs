@@ -67,4 +67,3 @@ try {
 const run=(...args)=>execFileSync('ffmpeg',['-v','error','-y',...args],{stdio:'inherit'})
 run('-framerate','12','-i',out+'/%03d.jpg','-frames:v','94','-vf','scale=864:486:flags=lanczos','-c:v','libwebp_anim','-quality','59','-loop','0','scroll-tour.webp')
 run('-framerate','12','-i',out+'/%03d.jpg','-frames:v','94','-vf','fps=9,scale=512:288:flags=lanczos','-c:v','libwebp_anim','-quality','52','-loop','0','scroll-tour-small.webp')
-run('-i','films.gif','-vf','fps=6,scale=416:-2:flags=lanczos','-c:v','libwebp_anim','-quality','45','-loop','0','films-preview.webp')

@@ -48,4 +48,9 @@ writeFileSync('artifacts/film-capture.json',JSON.stringify(trace,null,2))
 const run=(...opts)=>execFileSync('ffmpeg',['-v','error','-y','-framerate','24','-i',out+'/%04d.jpg','-frames:v',String(frame),...opts],{stdio:'inherit'})
 run('-pix_fmt','yuv420p','-c:v','libx264','-preset','fast','-crf','17','-movflags','+faststart','artifacts/ScrollDirector-Films.mp4')
 // A shorter README cut uses real excerpts without additional titles or effects.
-run('-filter_complex',"select='between(t,0,1.35)+between(t,6.6,7.55)+between(t,10,10.8)+between(t,13,15.75)+between(t,19,20.00)+between(t,24.3,26.35)',setpts=N/24/TB,fps=8,scale=672:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=5",'-loop','0','films.gif')
+const excerpts="select='between(t,0,1.35)+between(t,6.6,7.55)+between(t,10,10.8)+between(t,13,15.75)+between(t,19,20.00)+between(t,24.3,26.35)',setpts=N/24/TB,"
+run('-filter_complex',excerpts+"fps=8,scale=672:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=5",'-loop','0','films.gif')
+// Export the same cut from the captures, before GIF palette reduction.
+for (const [width,quality,file] of [[864,62,'films-wide.webp'],[480,54,'films-preview.webp']]) {
+  run('-vf',excerpts+'fps=8,scale='+width+':-2:flags=lanczos','-c:v','libwebp_anim','-quality',String(quality),'-loop','0',file)
+}

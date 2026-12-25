@@ -7,7 +7,7 @@
 
 # ScrollDirector — Scroll-driven video for Codex
 
-**[Try the full-screen demo](https://sajadp.github.io/ScrollDirector/)** · [Install in Codex](#install-the-codex-skill) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip) · [راهنمای فارسی](README.fa.md)
+**[Try the full-screen demo](https://sajadp.github.io/ScrollDirector/)** · [Install in Codex](#install-the-codex-skill) · [Example prompt](#use-scrolldirector-in-codex) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip) · [راهنمای فارسی](README.fa.md)
 
 Turn an MP4 into a website that follows your scroll in either direction. This open-source Codex skill includes a visual timeline editor, a separate mobile cut and Playwright tests for tracking errors.
 
@@ -19,14 +19,30 @@ Bring a video and a short brief. ScrollDirector prepares the media locally and e
 
 ## How the scroll animation skills compare
 
-| Skill | Best starting point | Playback and mobile | How you check the result |
-| --- | --- | --- | --- |
-| **ScrollDirector** | An existing MP4 and chapter copy | MP4 seeking or WebP frames, a 48-frame preview sheet and an optional portrait cut | Move chapter markers in the browser, export JSON and measure scroll tracking in Playwright |
-| scroll-craft | A brand brief and a complete page design | Layered scenes, pinned sections and separately composed phone layouts | Review scroll states, fallbacks and layout with a browser harness |
-| Scroll Video Website | One clip for a full-screen product viewer | Progressively loaded WebP frames on a canvas with responsive cropping | Inspect frame count, transfer size and how the subject fits at each viewport |
-| lets-scroll | A sequence of generated scenes with a continuous camera move | Linked video clips and an optional portrait sequence | Compare frames at each join and check motion continuity |
+<picture>
+  <source media="(max-width: 700px)" srcset="media/compare-mobile.svg">
+  <img src="media/compare.svg" width="100%" alt="ScrollDirector combines MP4 scrubbing, WebP playback, a timeline editor and scroll error reports. Expand the text comparison for all four skills.">
+</picture>
 
-This compares the workflows described in each project's public documentation. There is no shared speed benchmark. ScrollDirector expects source footage. Its editor changes the page timing and copy, while a separate tool makes the footage.
+<details>
+<summary>Read the comparison as text</summary>
+
+| Workflow | ScrollDirector | scroll-craft | Scroll Video Website | lets-scroll |
+| --- | --- | --- | --- | --- |
+| Starting point | Footage and chapter copy | Brand brief | One video | Connected scenes |
+| Phone layout | Separate portrait cut | Custom composition | Responsive crop | Portrait clips |
+| Direct MP4 scrubbing | Yes | Yes | — | Yes |
+| WebP frame sequence | Yes | — | Yes | — |
+| Browser timeline editor | Yes | — | — | — |
+| Scroll tracking error report | Yes | — | — | — |
+| AI video generation | — | Yes | — | Yes |
+| Checks | Measure scroll tracking | Review layout and fallbacks | Inspect frame size and cropping | Check joins between clips |
+
+A dash means the feature was not listed in the reviewed README or skill instructions. The comparison covers documented workflows. We have no shared speed benchmark.
+
+</details>
+
+Bring your own footage. ScrollDirector lets you retime chapters in the browser and measure how closely playback follows the scroll.
 
 ## Try the films
 
@@ -78,35 +94,37 @@ git sparse-checkout set tools skills/scrolldirector
 node tools/install.mjs
 ```
 
-This copies only `skills/scrolldirector` into `$CODEX_HOME/skills` or `~/.codex/skills`. It refuses to overwrite an existing installation. If you already have the full repository, run only the last command from its root. Start a new Codex session and try this prompt.
+This copies only `skills/scrolldirector` into `$CODEX_HOME/skills` or `~/.codex/skills`. It refuses to overwrite an existing installation. If you already have the full repository, run only the last command from its root. Start a new Codex session after installation.
 
-> $scrolldirector Turn my desktop.mp4 and portrait.mp4 into a three-chapter story. Keep the existing navigation and checkout intact. Give me an editable preview, test both scroll directions and show me the report.
+## Use ScrollDirector in Codex
 
-For other agents using the SKILL.md convention, the entire skill is in [one directory](skills/scrolldirector). The CLI also runs independently.
+Put two cuts of the same scene in your project folder. Use `desktop.mp4` for the landscape cut and `mobile.mp4` for the portrait cut. Keep the action aligned so each chapter lands on the same beat. Open the folder in Codex and paste this into a new chat.
+
+```text
+$scrolldirector
+
+Use the videos in this folder to build a cinematic, scroll-driven
+landing page in English. Use separate desktop and mobile cuts.
+Enable the timeline editor and test scrolling in both directions.
+Give me the editable page, story.json and the test report.
+```
+
+1. **Check the layout.** Open the generated `index.html`. Resize from desktop to phone width and confirm that the page switches cuts. One responsive page uses two separate video files.
+2. **Adjust a chapter.** Choose **Edit timeline**, select chapter two and drag the start marker. Use **Phone view** to check the framing, then **Export story.json** to save the timing and copy.
+3. **Read the report.** Open the lab's `index.html`. Look for `true` in both `reachedEnd` and `returned`. Lower `p95TrackingErrorPct` means the displayed frame tracked your scroll more closely.
+
+[Try the editor](https://sajadp.github.io/ScrollDirector/phase/) · [Open a sample Phase report](https://sajadp.github.io/ScrollDirector/lab/) · [Test setup](#test-video-scrubbing-with-playwright)
 
 ## From the cockpit to the clouds
 
-[![Original three-film preview with the roadster, headphone and city flight](films-preview.webp)](films.gif)
+<a href="films.gif">
+  <picture>
+    <source media="(max-width: 640px)" srcset="films-preview.webp">
+    <img src="films-wide.webp" width="100%" alt="Vanta, Sonora and Talus in motion. A roadster cockpit, an exploded ear cup and a flight between towers.">
+  </picture>
+</a>
 
 [Open the original GIF](films.gif) · [Explore the live demos](https://sajadp.github.io/ScrollDirector/#examples)
-
-The smaller copy above keeps the original edit. Click through for the full GIF.
-
-<div dir="rtl" lang="fa">
-
-## ساخت صفحهٔ فارسی با اسکرول‌دایرکتور
-
-[![دموی بازی نور با فونت وزیرمتن و چینش راست‌به‌چپ](docs/persian.jpg)](https://sajadp.github.io/ScrollDirector/fa/)
-
-بعد از نصب، ویدیو را در پوشهٔ پروژه بگذارید و در گفت‌وگوی تازهٔ کدکس بنویسید
-
-> با `$scrolldirector` از ویدیوی من یک صفحهٔ فارسی سه‌فصلی بساز. عنوان‌ها را راست‌چین کن و زمان شروع هر فصل را طوری تنظیم کن که با حرکت تصویر هماهنگ باشد. پیش‌نمایش قابل ویرایش و گزارش تست موبایل را هم بده.
-
-برای تغییر زمان نمایش نوشته‌ها، دکمهٔ «ویرایش» را بزنید و فصل دوم را انتخاب کنید. با جابه‌جایی نشانگر، لحظه‌ای را پیدا کنید که متن باید عوض شود. در پایان، فایل JSON را ذخیره کنید تا دفعهٔ بعد بتوانید بدون تبدیل دوبارهٔ ویدیو، متن و زمان‌بندی را تغییر دهید.
-
-اگر اینترنت کند باشد، اول تصویرهای سبک‌تر را می‌بینید. با رسیدن فریم اصلی، جزئیات تصویر واضح‌تر می‌شود. در [راهنمای فارسی](README.fa.md) روش نصب و پیش‌نیازهای ساخت صفحه را بخوانید.
-
-</div>
 
 ## Build your own page
 
@@ -155,6 +173,29 @@ Use Python 3.9+ for the ZIP step. Upload the ZIP to a staging installation, acti
 
 </details>
 
+<div dir="rtl" lang="fa">
+
+## ساخت صفحهٔ فارسی با اسکرول‌دایرکتور
+
+بعد از [نصب اسکیل](README.fa.md)، ویدیوی افقی و عمودی یک صحنه را با نام‌های `desktop.mp4` و `mobile.mp4` در پوشهٔ پروژه بگذارید. همان پوشه را در Codex باز کنید و در یک گفت‌وگوی تازه، متن زیر را بفرستید.
+
+```text
+$scrolldirector
+
+با ویدیوهای این پوشه یک لندینگ سینمایی اسکرولی فارسی بساز.
+برای موبایل و دسکتاپ خروجی مجزا بده.
+ویرایشگر تایم‌لاین رو فعال کن و عملکرد اسکرول رو هم تست کن.
+صفحهٔ قابل ویرایش، فایل story.json و گزارش تست رو بهم بده.
+```
+
+[![دموی بازی نور با فونت وزیرمتن و چینش راست‌به‌چپ](docs/persian.jpg)](https://sajadp.github.io/ScrollDirector/fa/)
+
+**ویرایش را امتحان کنید.** در [دموی فارسی](https://sajadp.github.io/ScrollDirector/fa/) روی «ویرایش» بزنید و فصل دوم را انتخاب کنید. نشانگر را جابه‌جا کنید تا متن هم‌زمان با تصویر عوض شود. با دکمهٔ `Export story.json` زمان‌بندی را ذخیره کنید.
+
+**گزارش را بخوانید.** در [نمونهٔ گزارش تست اسکرول](https://sajadp.github.io/ScrollDirector/lab/) ردیف‌های `reachedEnd` و `returned` نشان می‌دهند که پخش به انتها رسیده و به ابتدا برگشته یا نه. عدد کمتر در ردیف `p95TrackingErrorPct` یعنی تصویر بیشتر با اسکرول هماهنگ بوده. این گزارش مربوط به دموی Phase است.
+
+</div>
+
 ## Test video scrubbing with Playwright
 
 Playwright is only needed for browser tests, capture and auditing. Use `--channel msedge` or `--channel chrome` to select an installed browser instead of installing Chromium.
@@ -181,7 +222,7 @@ The sequence spent more bandwidth. During stalls, it used a softer tile while wa
 
 ## What loads first on a slow connection?
 
-Open a film with a cold cache. The player requests a lightweight poster and a single WebP sheet with 48 positions. The first scroll or play request starts video loading in video mode. During a slow seek, a softer preview follows the scroll. The player swaps in the decoded frame once it catches up. Save Data and 2G keep the sheet active until you ask to play. The landing page also has a muted Sonora loop that respects reduced motion and data saving.
+Open a film with a cold cache. The player requests a lightweight poster and a single WebP sheet with 48 positions. The first scroll or play request starts video loading in video mode. During a slow seek, a softer preview follows the scroll. The player swaps in the decoded frame once it catches up. Save Data and 2G keep the sheet active until you ask to play. The Sonora preview respects reduced motion and data saving. Use **HD** to switch between the compact video and the original 1080p landscape or 720p portrait cut.
 
 [Reproduce the slow-network check](FILMS.md#test-a-slow-connection) · [Player code](skills/scrolldirector/assets/story.js)
 

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title>Scroll animation skills compared</title>
+<desc>Read the text comparison below the graphic for mobile layouts, supported media, editing and measurement.</desc>
+<clipPath id="frame"><rect width="900" height="480" rx="14"/></clipPath><g clip-path="url(#frame)">
+<rect x="0" y="0" width="900" height="480" fill="#f8f6f1" rx="0"/>
+<rect x="280" y="0" width="178" height="428" fill="#ffe3d4" rx="0"/>
+<rect x="0" y="0" width="900" height="92" fill="#201e1c" rx="0"/>
+<rect x="280" y="0" width="178" height="92" fill="#ff6938" rx="0"/>
+<text x="24" y="40" font-size="23" font-weight="700" fill="white" text-anchor="start">Workflow</text>
+<text x="24" y="65" font-size="16" font-weight="400" fill="#d7d4ce" text-anchor="start">What each skill includes</text>
+<path d="M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11" stroke="#201e1c" stroke-width="3" fill="none" transform="translate(357 10) scale(0.72)"/>
+<text x="369" y="53" font-size="18" font-weight="700" fill="#201e1c" text-anchor="middle">ScrollDirector</text>
+<text x="369" y="75" font-size="15" font-weight="400" fill="#201e1c" text-anchor="middle">Video stories</text>
+<text x="527.5" y="44" font-size="18" font-weight="700" fill="white" text-anchor="middle">scroll-craft</text>
+<text x="527.5" y="67" font-size="15" font-weight="400" fill="#dad7d1" text-anchor="middle">Layered sites</text>
+<text x="684.5" y="44" font-size="16" font-weight="700" fill="white" text-anchor="middle">Scroll Video Website</text>
+<text x="684.5" y="67" font-size="15" font-weight="400" fill="#dad7d1" text-anchor="middle">Clip viewer</text>
+<text x="836" y="44" font-size="18" font-weight="700" fill="white" text-anchor="middle">lets-scroll</text>
+<text x="836" y="67" font-size="15" font-weight="400" fill="#dad7d1" text-anchor="middle">Linked scenes</text>
+<path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2z M10 5h4 M11 19h2" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 109) scale(.92)"/>
+<text x="57" y="126" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">On mobile</text>
+<text x="369" y="126" font-size="16" font-weight="700" fill="#201e1c" text-anchor="middle">Portrait cut</text>
+<text x="527.5" y="126" font-size="16" font-weight="400" fill="#201e1c" text-anchor="middle">Custom layout</text>
+<text x="684.5" y="126" font-size="16" font-weight="400" fill="#201e1c" text-anchor="middle">Cover crop</text>
+<text x="836" y="126" font-size="16" font-weight="400" fill="#201e1c" text-anchor="middle">Portrait clips</text>
+<path d="M18 148H882" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<path d="M3 5h18v14H3z M10 9l5 3-5 3z" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 165) scale(.92)"/>
+<text x="57" y="182" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">Direct MP4 scrubbing</text>
+<g transform="translate(369 176) scale(1)">
+<circle r="13" fill="#ff6938"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#201e1c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(527.5 176) scale(1)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(684.5 176) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(836 176) scale(1)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<path d="M18 204H882" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<path d="M7 3h14v14H7z M3 7v14h14 M7 14l4-4 3 3 3-4 4 5" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 221) scale(.92)"/>
+<text x="57" y="238" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">WebP frame sequence</text>
+<g transform="translate(369 232) scale(1)">
+<circle r="13" fill="#ff6938"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#201e1c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(527.5 232) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(684.5 232) scale(1)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(836 232) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<path d="M18 260H882" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<path d="M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10 M8 4h5v4H8z M13 10h5v4h-5z M6 16h5v4H6z" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 277) scale(.92)"/>
+<text x="57" y="294" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">In-browser timeline editor</text>
+<g transform="translate(369 288) scale(1)">
+<circle r="13" fill="#ff6938"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#201e1c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(527.5 288) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(684.5 288) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(836 288) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<path d="M18 316H882" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<path d="M3 4v16h18 M6 15l4-6 4 3 6-8 M6 18l4-5 4 3 6-7" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 333) scale(.92)"/>
+<text x="57" y="350" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">Scroll tracking error report</text>
+<g transform="translate(369 344) scale(1)">
+<circle r="13" fill="#ff6938"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#201e1c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(527.5 344) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(684.5 344) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(836 344) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<path d="M18 372H882" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<path d="M11 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9z M19 2v5m-2.5-2.5h5" stroke="#57534d" stroke-width="1.85" fill="none" transform="translate(22 389) scale(.92)"/>
+<text x="57" y="406" font-size="17" font-weight="600" fill="#201e1c" text-anchor="start">AI video generation</text>
+<g transform="translate(369 400) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(527.5 400) scale(1)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<g transform="translate(684.5 400) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(836 400) scale(1)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<path d="M0 428H900" stroke="#d9d5cd" stroke-width="1" fill="none" />
+<g transform="translate(32 454) scale(0.75)">
+<circle r="13" fill="#deeae4"/>
+<path d="M-5 0l3.5 3.5 7-8" stroke="#15563c" stroke-width="2.7" fill="none" />
+</g>
+<text x="51" y="459" font-size="15" font-weight="600" fill="#201e1c" text-anchor="start">Documented</text>
+<g transform="translate(187 454) scale(1)">
+<path d="M-5 0h10" stroke="#847d73" stroke-width="2" fill="none" />
+</g>
+<text x="205" y="459" font-size="15" font-weight="400" fill="#57534d" text-anchor="start">Not listed in docs</text>
+<path d="M613 454v-10" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M625 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M637 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M649 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M661 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M673 454v-10" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M685 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M697 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M709 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M721 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M733 454v-10" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M745 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M757 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M769 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M781 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M793 454v-10" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M805 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M817 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M829 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M841 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M853 454v-10" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M865 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M877 454v-4" stroke="#aaa399" stroke-width="1.5" fill="none" />
+<path d="M739 441v24" stroke="#d84b16" stroke-width="2.4" fill="none" />
+<path d="M732 441h14l-7 8Z" fill="#d84b16"/>
+</g></svg>

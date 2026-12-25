@@ -17,9 +17,9 @@
 
 ## README and gallery previews
 
-Run `node tools/readme-tour.mjs` with the same Playwright browser as the other recording tools. It steps through the landing page in both directions. The orange mouse is a recording overlay driven by the actual scroll offset. The two animated WebP exports share one capture at different resolutions. The original film montage is still available in the middle of the README.
+Run `node tools/readme-tour.mjs` with the same Playwright browser as the other recording tools. It steps through the landing page in both directions. The orange mouse is a recording overlay driven by the actual scroll offset. The two animated WebP exports share one capture at different resolutions. The original film montage is still available in the middle of the README. Run `node tools/compare-skills.mjs` to rebuild both comparison tables from their shared feature list.
 
-Run `node tools/refresh-gallery.mjs` to update the seven builds from the distributed MP4s using the skill's publishing functions. Add `--encode` to regenerate the lightweight variants. The film manifest covers the additional posters, preview sheets and compact MP4s. The gallery and the generated story pages have separate code. The site's Sonora player uses the skill's lighter media.
+Run `node tools/refresh-gallery.mjs` to update the seven builds from the distributed MP4s using the skill's publishing functions. Add `--encode` to regenerate the lightweight variants. The film manifest covers the additional posters, preview sheets and compact MP4s. The gallery and the generated story pages have separate code. The Sonora preview selects a compact or full-size video. Its HD button switches to the original desktop or portrait cut at the current position.
 
 ## Test a slow connection
 
@@ -66,4 +66,4 @@ node skills/scrolldirector/scripts/sd.mjs build --input .work/new-masters/vanta.
 node skills/scrolldirector/scripts/sd.mjs audit .work/single/vanta --out .work/measurements
 ```
 
-The example navigation expects all three sibling folders. For a standalone page, omit gallery and active from the JSON. To capture all three stories, run `npm run films:record`. This replaces films.gif and writes the MP4 and per-frame capture log in artifacts.
+The example navigation expects all three sibling folders. For a standalone page, omit gallery and active from the JSON. To capture all three stories, run `npm run films:record`. This refreshes films.gif and both responsive WebP previews from the same browser captures. It writes the MP4 and per-frame capture log in artifacts.

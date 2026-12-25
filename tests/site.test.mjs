@@ -39,10 +39,30 @@ test('the landing page supports keyboard seeking and reduced motion', {timeout: 
   const page = await browser.newPage({viewport: {width: 1280, height: 800}})
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {
+    value: {saveData: false, effectiveType: '3g', downlink: 1.4}
+  }))
   await page.goto(web.url)
   await page.waitForFunction(()=>document.querySelector('#sonora').currentTime > .1)
+  await page.setViewportSize({width:1920,height:850})
+  const clip = page.locator('#sonora')
+  const hd = page.getByRole('button',{name:'High definition'})
+  assert.match(await clip.getAttribute('src'), /wide-lite\.mp4$/)
+  await hd.click()
+  await page.waitForFunction(()=>document.querySelector('#sonora').videoWidth === 1920 &&
+    document.querySelector('#sonora').classList.contains('ready'))
+  assert.equal(await hd.getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('.shot img').isVisible(),false)
+  assert.equal(await clip.evaluate(el=>getComputedStyle(el).maskImage),'none')
   await page.mouse.wheel(0,320)
   await page.waitForFunction(()=>document.querySelector('#sonora').paused && document.querySelector('.opening.manual'))
+  await page.waitForFunction(()=>!document.querySelector('#sonora').seeking && document.querySelector('.shot canvas').hidden)
+  const at = await clip.evaluate(el=>el.currentTime)
+  await hd.click()
+  await page.waitForFunction(()=>document.querySelector('#sonora').videoWidth === 960 &&
+    document.querySelector('#sonora').classList.contains('ready') && !document.querySelector('#sonora').seeking)
+  assert.ok(Math.abs(await clip.evaluate(el=>el.currentTime)-at)<.1)
+  await page.setViewportSize({width:1280,height:800})
   assert.equal(await page.locator('.reel video').getAttribute('src'), null)
   const slider = page.getByRole('slider')
   await slider.press('End')
