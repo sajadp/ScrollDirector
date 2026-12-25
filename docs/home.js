@@ -87,14 +87,14 @@ for (const copy of document.querySelectorAll('[data-copy]')) {
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(prompt.textContent)
-      copy.textContent = fa ? 'کپی شد' : 'Copied'
+      copy.textContent = fa ? 'Ú©Ù¾ÛŒ Ø´Ø¯' : 'Copied'
     } catch {
       const range = document.createRange()
       range.selectNodeContents(prompt)
       const selection = window.getSelection()
       selection.removeAllRanges()
       selection.addRange(range)
-      copy.textContent = fa ? 'متن انتخاب شد، کپی کنید' : 'Selection ready to copy'
+      copy.textContent = fa ? 'Ù…ØªÙ† Ø§Ù†ØªØ®Ø§Ø¨ Ø´Ø¯ØŒ Ú©Ù¾ÛŒ Ú©Ù†ÛŒØ¯' : 'Selection ready to copy'
     }
   })
 }
@@ -106,22 +106,26 @@ if (location.protocol === 'file:') {
 
 // Use the same small preview sheets as the generated pages during a pending seek.
 function contactSheet(canvas) {
-  let image, index = -1, target = 0
+  let image, aspect, index = -1, target = 0
   function paint() {
     const n = Math.min(47,Math.floor(target * 48))
     // The WebP header can expose dimensions before the pixels are available.
     // Only cache a tile after the full sheet has arrived.
     if (!image?.complete || !image.naturalWidth || (!canvas.hidden && n === index)) return
     const w = image.naturalWidth / 8, h = image.naturalHeight / 6
-    canvas.width = w
-    canvas.height = h
-    canvas.getContext('2d').drawImage(image, n%8*w, Math.floor(n/8)*h, w,h, 0,0,w,h)
+    // Even-sized codec tiles can differ from the film by a pixel (144x82
+    // vs 144x81). Restore its aspect without enlarging the backing store.
+    const width=aspect?Math.min(w,Math.round(h*aspect)):w
+    const height=aspect?Math.min(h,Math.round(w/aspect)):h
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    canvas.getContext('2d').drawImage(image, n%8*w, Math.floor(n/8)*h, w,h, 0,0,width,height)
     canvas.hidden = false
     index = n
   }
   let wanted=false
   return {
-    load(path) {
+    load(path,ratio) {
+      aspect=ratio
       index = -1
       image = new Image()
       image.onload = () => { if(wanted) paint() }
@@ -181,7 +185,7 @@ function paintDial(p){
 }
 function signal(active) {
   toggle.setAttribute('aria-label',active?'Pause preview':'Play preview')
-  toggle.querySelector('span').textContent=active?'Ⅱ':'▶'
+  toggle.querySelector('span').textContent=active?'â…¡':'â–¶'
 }
 function stopAuto() {
   wantAuto=false
@@ -194,6 +198,49 @@ function tick(){
   paintDial(read())
   loop=requestAnimationFrame(tick)
 }
+// A decoded frame (loadeddata/seeked) may not have reached the compositor.
+// Keep one ticket per source or seek. Never poll continuously during playback.
+let cancelFrame, generation=0
+function invalidateFrame(resetPreview=true){
+  generation++
+  cancelFrame?.()
+  cancelFrame=null
+  if(resetPreview){clearTimeout(previewTimer);previewTimer=0}
+}
+function awaitFrame(){
+  invalidateFrame(false)
+  const id=generation
+  function commit(_,frame){
+    if(id!==generation||clip.error)return
+    // On pause this may be the only frame, even when seeked is still queued.
+    const target=manual?desired*total:clip.currentTime
+    const offTarget=(manual||clip.seeking)&&Math.abs((frame?.mediaTime??clip.currentTime)-target)>.007*total
+    if(offTarget||(!frame&&(clip.seeking||clip.readyState<2))){
+      if(frame)awaitFrame()
+      else cancelFrame=null
+      return
+    }
+    cancelFrame=null
+    clearTimeout(previewTimer)
+    previewTimer=0
+    clip.classList.add('ready')
+    preview.clear()
+  }
+  if(typeof clip.requestVideoFrameCallback==='function'){
+    const ticket=clip.requestVideoFrameCallback(commit)
+    cancelFrame=()=>clip.cancelVideoFrameCallback?.(ticket)
+  }else if(!clip.seeking&&clip.readyState>=2){
+    // No presentation API: wait through a paint opportunity and recheck.
+    let raf=requestAnimationFrame(()=>{raf=requestAnimationFrame(commit)})
+    cancelFrame=()=>cancelAnimationFrame(raf)
+  }
+}
+function loadCut(){
+  invalidateFrame()
+  clip.classList.remove('ready')
+  clip.src=clip.dataset.src
+  awaitFrame()
+}
 function startAuto(){
   clearTimeout(previewTimer)
   previewTimer=0
@@ -202,12 +249,14 @@ function startAuto(){
   opening.classList.remove('manual')
   wantAuto=true
   clip.muted=true
-  if(!clip.hasAttribute('src'))clip.src=clip.dataset.src
-  clip.play().catch(()=>{if(wantAuto)stopAuto()})
+  if(!clip.hasAttribute('src')||clip.error)loadCut()
+  const src=clip.src
+  clip.play().catch(()=>{if(wantAuto&&clip.src===src&&clip.paused)stopAuto()})
   signal(true)
 }
 function syncClip(){
   if(!manual)return
+  if(clip.error){preview.show(desired);return}
   if(Math.abs(read()-desired)>.007||clip.readyState<2||clip.seeking){
     // Let a local seek finish before falling back to the low-resolution sheet.
     // While offline or buffering, still track the most recent scroll position.
@@ -221,14 +270,14 @@ function syncClip(){
     }
     if(!clip.hasAttribute('src')&&!saveData){
       clip.preload='auto'
-      clip.src=clip.dataset.src
+      loadCut()
     }
-    if(clip.readyState>=1&&!clip.seeking&&Math.abs(read()-desired)>.007)clip.currentTime=desired*total
-  }else{
-    clearTimeout(previewTimer)
-    previewTimer=0
-    clip.classList.add('ready')
-    preview.clear()
+    if(clip.readyState>=1&&!clip.seeking&&Math.abs(read()-desired)>.007){
+      clip.currentTime=desired*total
+      awaitFrame()
+    }
+  }else if(!cancelFrame&&(!clip.classList.contains('ready')||!opening.querySelector('canvas').hidden||previewTimer)){
+    awaitFrame()
   }
 }
 function followScroll(){
@@ -260,8 +309,7 @@ function followScroll(){
 }
 function mount(){
   stopAuto()
-  clearTimeout(previewTimer)
-  previewTimer=0
+  invalidateFrame()
   clip.autoplay=false
   clip.removeAttribute('src')
   clip.load()
@@ -272,7 +320,7 @@ function mount(){
   paintDial(0)
   const cut=portrait.matches?'small':'wide'
   selectCut()
-  if(!reduce.matches)preview.load('sonora/'+cut+'-strip.webp')
+  if(!reduce.matches)preview.load('sonora/'+cut+'-strip.webp',portrait.matches?9/16:16/9)
   if(scrollY>0)followScroll()
   else if(!reduce.matches&&!saveData&&!paused)startAuto()
 }
@@ -285,9 +333,9 @@ if(clip.canPlayType('video/mp4')){
     const resume=wantAuto
     useHD=quality.getAttribute('aria-pressed')!=='true'
     selectCut()
-    clip.classList.remove('ready')
+    preview.show(position)
     clip.preload='auto'
-    clip.src=clip.dataset.src
+    loadCut()
     clip.currentTime=position*total
     if(resume)startAuto()
     else {
@@ -299,13 +347,20 @@ if(clip.canPlayType('video/mp4')){
   })
   clip.addEventListener('playing',()=>{
     if(!wantAuto){clip.pause();return}
-    clip.classList.add('ready')
-    preview.clear()
     cancelAnimationFrame(loop)
     tick()
   })
-  for(const name of ['loadedmetadata','loadeddata','seeked'])clip.addEventListener(name,syncClip)
-  clip.addEventListener('error',()=>{stopAuto();clip.classList.remove('ready')})
+  for(const name of ['loadedmetadata','loadeddata','seeked','canplay'])clip.addEventListener(name,()=>{
+    if(manual)syncClip()
+    else if(!cancelFrame&&!clip.classList.contains('ready'))awaitFrame()
+  })
+  clip.addEventListener('error',()=>{
+    invalidateFrame()
+    stopAuto()
+    clip.classList.remove('ready')
+    if(manual)preview.show(desired)
+    else preview.clear()
+  })
   toggle.addEventListener('click',()=>{
     if(wantAuto){paused=true;stopAuto()}else startAuto()
   })

@@ -23,6 +23,7 @@ nav a:hover,nav [aria-current]{opacity:1;border-color:var(--accent)}
 .visual{position:absolute;inset:0;inset-inline-start:37%;pointer-events:none}
 .sculpture .visual{mask-image:radial-gradient(ellipse closest-side,#000 88%,transparent 103%)}
 .visual>*{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.visual:has(video.presented,canvas:not([hidden])) img,.visual:has(canvas:not([hidden])) video{visibility:hidden}
 .cover .visual{inset:0;mask-image:none}
 .cover .visual>*{object-fit:cover}
 .cover .visual:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#000b,transparent),linear-gradient(#0008,transparent 25%,transparent 75%,#0009)}
@@ -285,18 +286,57 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
         const n=Math.min(47,Math.floor(state.target*48))
         if(!canvas.hidden&&n===lastTile)return
         const w=strip.width/8,h=strip.height/6
-        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-        canvas.getContext('2d').drawImage(strip,n%8*w,Math.floor(n/8)*h,w,h,0,0,w,h)
+        const ratio=asset.width/asset.height
+        const width=Math.min(w,Math.round(h*ratio)),height=Math.min(h,Math.round(w/ratio))
+        if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+        canvas.getContext('2d').drawImage(strip,n%8*w,Math.floor(n/8)*h,w,h,0,0,width,height)
         canvas.hidden=false
         shown=-1
         lastTile=n
         state.previewSamples++
         state.shown=(n+.5)/48
       }
+      // Decode readiness alone cannot retire the poster or the last good tile.
+      let ticket=0,cancelPresentation
+      function cancelFrame(){
+        ticket++
+        cancelPresentation?.()
+        cancelPresentation=null
+      }
+      function armFrame(){
+        cancelFrame()
+        const id=ticket
+        function present(_,frame){
+          if(id!==ticket||video.error||state.mode!=='video')return
+          cancelPresentation=null
+          const end=Math.max(0,video.duration-1/asset.fps)
+          // A paused seek can present its only frame before seeked. The
+          // compositor timestamp outranks seeking/readyState in that case.
+          const target=playing?video.currentTime:end*state.target
+          const offTarget=(!playing||video.seeking)&&
+            Math.abs((frame?.mediaTime??video.currentTime)-target)>1/asset.fps
+          if(offTarget||(!frame&&(video.seeking||video.readyState<2))){
+            if(frame)armFrame()
+            return
+          }
+          video.classList.add('presented')
+          video.style.opacity=1
+          canvas.hidden=true
+          state.shown=end?video.currentTime/end:0
+        }
+        if(typeof video.requestVideoFrameCallback==='function'){
+          const handle=video.requestVideoFrameCallback(present)
+          cancelPresentation=()=>video.cancelVideoFrameCallback?.(handle)
+        }else if(!video.seeking&&video.readyState>=2){
+          let handle=requestAnimationFrame(()=>{handle=requestAnimationFrame(present)})
+          cancelPresentation=()=>cancelAnimationFrame(handle)
+        }
+      }
       function prime(){
         if(!video.hasAttribute('src')){
           video.src=base+source
           video.muted=true
+          armFrame()
         }
       }
       function showVideo(){
@@ -322,24 +362,41 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
         if(!video.hasAttribute('src')&&state.target>0&&!conserve&&!waiting)prime()
         if(video.seeking||video.readyState<2)return
         const end=Math.max(0,video.duration-1/asset.fps), time=end*state.target
-        if(Math.abs(time-video.currentTime)>.5/asset.fps)video.currentTime=time
-        else{
-          state.shown=end?video.currentTime/end:0
-          video.style.opacity=1
-          canvas.hidden=true
+        if(Math.abs(time-video.currentTime)>.5/asset.fps){
+          video.currentTime=time
+          armFrame()
+        }else if(!cancelPresentation&&(!video.classList.contains('presented')||!canvas.hidden)){
+          armFrame()
         }
       }
       on(video,'loadeddata',seek)
       on(video,'seeked',seek)
-      on(video,'playing',()=>{if(playing){video.style.opacity=1;canvas.hidden=true}})
-      on(video,'error',()=>{if(state.mode==='video'){stopPlayback();play.hidden=true;video.hidden=true;state.failures++;state.mode='poster';state.shown=null}})
+      on(video,'playing',()=>{if(playing&&!cancelPresentation)armFrame()})
+      on(video,'error',()=>{
+        if(state.mode!=='video')return
+        cancelFrame()
+        stopPlayback()
+        play.hidden=video.hidden=canvas.hidden=true
+        video.classList.remove('presented')
+        state.failures++
+        state.mode='poster'
+        state.shown=null
+      })
+      // Preserve source aspect and cap backing pixels at native resolution.
+      // Contact sheets stay at their small native tile size.
+      function drawFrame(hit){
+        const fit=c.layout==='cover'?Math.max:Math.min
+        const scale=Math.min(1,devicePixelRatio*fit(canvas.clientWidth/hit.width,canvas.clientHeight/hit.height))
+        const w=Math.max(1,Math.round(hit.width*scale)),h=Math.max(1,Math.round(hit.height*scale))
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+        canvas.getContext('2d').drawImage(hit,0,0,w,h)
+      }
       function pump(){
         if(state.mode!=='frames'||desired<0||waiting)return
         const hit=cache.get(desired)
         if(hit&&shown!==desired){
-          if(canvas.width!==hit.width||canvas.height!==hit.height){canvas.width=hit.width;canvas.height=hit.height}
-          canvas.getContext('2d').drawImage(hit,0,0)
           canvas.hidden=false
+          drawFrame(hit)
           shown=desired
           lastTile=-1
           state.shown=desired/Math.max(1,asset.count-1)
@@ -469,6 +526,8 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       const size=()=>{this.style.height=(100+100*(c.distance||4))+'svh'}
       const reset=()=>{
         stopPlayback()
+        cancelFrame()
+        video.classList.remove('presented')
         play.hidden=true
         epoch++
         sheet=strip=null;waiting=false;lastTile=-1;slow=false;clearTimeout(settleTimer);settleTimer=0;state.previewSamples=0
@@ -563,7 +622,7 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       on(q('.phone'),'click',()=>{
         if(phone)return closePhone()
         phone=document.createElement('iframe')
-        phone.title='390 × 844 preview'
+        phone.title='390 Ã— 844 preview'
         phone.style.setProperty('--zoom',Math.min(1,innerHeight*.87/844))
         dialog.append(phone)
         const doc=phone.contentDocument
@@ -617,9 +676,12 @@ dialog .save{background:#fff;color:#16161a;padding:12px 20px;margin-top:20px;wid
       let width=innerWidth,portrait=innerHeight>innerWidth
       on(window,'resize',()=>{
         if(width!==innerWidth||portrait!==(innerHeight>innerWidth)){width=innerWidth;portrait=innerHeight>innerWidth;reset()}
-        else schedule()
+        else {
+          if(state.mode==='frames'&&cache.has(shown))drawFrame(cache.get(shown))
+          schedule()
+        }
       })
-      this.stop=()=>{stopPlayback();epoch++;clearTimeout(settleTimer);abort.abort();cancelAnimationFrame(raf);video.removeAttribute('src');video.load()}
+      this.stop=()=>{cancelFrame();stopPlayback();epoch++;clearTimeout(settleTimer);abort.abort();cancelAnimationFrame(raf);video.removeAttribute('src');video.load()}
       reset()
     }
     disconnectedCallback(){this.wait?.disconnect();this.stop?.();this.run=null}

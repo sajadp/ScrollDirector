@@ -10,7 +10,7 @@
 
 فیلم‌ها را با یک رندرکنندهٔ سه‌بعدی جداگانه ساختیم. خود اسکیل از روی فیلم‌ها و متن فصل‌ها، صفحه‌های تعاملی را تولید کرد.
 
-برای نصب سریع، [بستهٔ اسکیل](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip) را بگیرید. پوشهٔ `scrolldirector` را از حالت فشرده خارج کنید و در مسیر `.agents/skills/` پروژه قرار دهید. برای ساخت صفحه از روی ویدیو به Node.js نسخهٔ ۲۰ یا بالاتر، FFmpeg و ffprobe نیاز دارید.
+برای نصب سریع، [بستهٔ اسکیل](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.2/scrolldirector-skill-0.2.2.zip) را بگیرید. پوشهٔ `scrolldirector` را از حالت فشرده خارج کنید و در مسیر `.agents/skills/` پروژه قرار دهید. برای ساخت صفحه از روی ویدیو به Node.js نسخهٔ ۲۰ یا بالاتر، FFmpeg و ffprobe نیاز دارید.
 
 اگر کل مخزن را دانلود کرده‌اید و می‌خواهید اسکیل در همهٔ پروژه‌ها در دسترس باشد، دستور زیر را در پوشهٔ اصلی مخزن اجرا کنید.
 

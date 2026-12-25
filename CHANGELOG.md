@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- Keep the poster visible until the first video frame reaches the compositor. Use a two-paint-cycle fallback when requestVideoFrameCallback is unavailable.
+- Match preview crops to the video. Size sequence canvases for device pixel ratio, capped at source resolution.
+- Keep a preview during paused quality changes and restore the poster on media errors.
+- Add Playwright checks at 1× and 2×, including a zero-pixel-difference check at maximum headphone displacement.
+
+Thanks to **OBSIDIAN Studio** for the DEV feedback on frame presentation, pixel density, paused quality changes and visual regression testing.
+
 ## 0.2.1
 
 - Scrub a 48-frame preview while video seeks are pending. Video pages defer the MP4 request until the first movement or play request.
