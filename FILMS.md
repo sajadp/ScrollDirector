@@ -15,6 +15,18 @@
 | Sonora | [Headphone assembly](tools/films/sonora.py) | 216 | edition |
 | Talus | [City flight](tools/films/talus.py) | 264 | passage |
 
+## README and gallery previews
+
+Run `node tools/readme-tour.mjs` with the same Playwright browser as the other recording tools. It steps through the landing page in both directions. The orange mouse is a recording overlay driven by the actual scroll offset. The two animated WebP exports share one capture at different resolutions. The original film montage is still available in the middle of the README.
+
+Run `node tools/refresh-gallery.mjs` to update the seven builds from the distributed MP4s using the skill's publishing functions. Add `--encode` to regenerate the lightweight variants. The film manifest covers the additional posters, preview sheets and compact MP4s. The gallery and the generated story pages have separate code. The site's Sonora player uses the skill's lighter media.
+
+## Test a slow connection
+
+Run `node tools/network-check.mjs` after installing the test dependencies. Set `SD_CHANNEL=msedge` or `SD_CHANNEL=chrome` for a system browser. The script runs seven local pages at 390 × 844 with a cold cache, 180 ms latency and a download cap of 125,000 bytes per second. It samples scroll targets at 28%, 57%, 81%, 39% and 10% after a 1.4 second initial wait. Each sample records the requested position, the player's reported position, the mode and the page offset after 190 ms. Read `.work/network.json` for the results.
+
+A low-resolution preview counts as visible progress. This checks how a player follows rapid input. It cannot certify playback quality, physical phone performance, a particular ISP or search rankings. The earlier reports under `docs/lab*` describe version 0.2.0.
+
 ## Inspect the distributed pages
 
 The [manifest](docs/films.json) records SHA-256 values for each configuration, each input MP4 in desktop then portrait order, and all nine generated files per page. The browser test checks output files and exercises the controls and chapter positions. It uses 1440 × 810, 390 × 844, 844 × 390 and 320 × 568 viewports. The phone trials are browser emulation.

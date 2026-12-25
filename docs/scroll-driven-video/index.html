@@ -84,7 +84,7 @@ node skills/scrolldirector/scripts/sd.mjs build --input docs/phase/wide.mp4 --st
 npx playwright install chromium
 node skills/scrolldirector/scripts/sd.mjs audit frames-test --before mp4-test --stress --out comparison</code></pre>
   <p>Open <code>comparison/index.html</code>. Look at the gap between the requested position and the completed seek or displayed frame. A callback can fire even if the image stays still. Inspect changed samples and transfer size alongside the tracking error.</p>
-  <p>In <a href="../lab/">one earlier Phase test</a>, both versions logged more than 56 animation callbacks per second in the throttled phone trial. MP4 showed 15 changed samples. The sequence showed 39, including soft previews, and transferred 802 KiB versus 351 KiB. That run used headless Edge on Windows. The commands above re-encode a distributed clip, so expect different numbers.</p>
+  <p>In <a href="../lab/">one Phase test on version 0.2.0</a>, both versions logged more than 56 animation callbacks per second in the throttled phone trial. MP4 showed 15 changed samples. The sequence showed 39, including soft previews, and transferred 802 KiB versus 351 KiB. That run used headless Edge on Windows. The commands above re-encode a distributed clip. Version 0.2.1 adds preview sheets for video, so expect different numbers.</p>
   <p>Start with MP4 when its timing works on your target devices. For a short clip that falls behind, compare a smaller encode and a sequence. Check a real phone before choosing the final version. A simulated phone shares the desktop’s decoder.</p>
   <p><a href="https://github.com/sajadp/ScrollDirector/blob/main/skills/scrolldirector/references/lab.md">Measurement details</a> · <a href="../#examples">Seven examples</a></p>
 </article>

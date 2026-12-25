@@ -1,14 +1,32 @@
+<a href="https://sajadp.github.io/ScrollDirector/">
+  <picture>
+    <source media="(max-width: 640px)" srcset="scroll-tour-small.webp">
+    <img src="scroll-tour.webp" width="100%" alt="ScrollDirector in action. Scroll down to open the headphone, reach the gallery and reverse to reassemble it.">
+  </picture>
+</a>
+
 # ScrollDirector — Scroll-driven video for Codex
 
-**Turn an MP4 into a scroll-driven website.** This open-source Codex skill pairs a visual timeline editor with a responsive video player and Playwright tests for forward and reverse scrolling.
+**[Try the full-screen demo](https://sajadp.github.io/ScrollDirector/)** · [Install in Codex](#install-the-codex-skill) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip) · [راهنمای فارسی](README.fa.md)
 
-[**Explore the live demos**](https://sajadp.github.io/ScrollDirector/) · [**Install in Codex**](#install-the-codex-skill) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip) · [فارسی](README.fa.md)
+Turn an MP4 into a website that follows your scroll in either direction. This open-source Codex skill includes a visual timeline editor, a separate mobile cut and Playwright tests for tracking errors.
 
-[![Browser capture of Vanta, Sonora and Talus, showing the roadster, headphone assembly and flight through the city](films.gif)](https://sajadp.github.io/ScrollDirector/)
+<p dir="rtl" lang="fa">با اسکرول، فیلم را جلو و عقب ببرید. <a href="https://sajadp.github.io/ScrollDirector/sonora/">دموی هدفون</a> را باز کنید و تا جایی پایین بروید که قطعه‌ها از هم جدا شوند. حالا کمی برگردید تا ببینید چطور سر جای خودشان می‌نشینند. برای امتحان کردن متن راست‌به‌چپ هم <a href="https://sajadp.github.io/ScrollDirector/fa/">دموی فارسی</a> را ببینید.</p>
 
 [Skill instructions](skills/scrolldirector/SKILL.md) · [Example measurements](docs/lab/report.json) · [MIT](LICENSE)
 
 Bring a video and a short brief. ScrollDirector prepares the media locally and exports plain HTML, CSS and JavaScript. You can host the result as a standalone page or add a single section to an existing site.
+
+## How the scroll animation skills compare
+
+| Skill | Best starting point | Playback and mobile | How you check the result |
+| --- | --- | --- | --- |
+| **ScrollDirector** | An existing MP4 and chapter copy | MP4 seeking or WebP frames, a 48-frame preview sheet and an optional portrait cut | Move chapter markers in the browser, export JSON and measure scroll tracking in Playwright |
+| scroll-craft | A brand brief and a complete page design | Layered scenes, pinned sections and separately composed phone layouts | Review scroll states, fallbacks and layout with a browser harness |
+| Scroll Video Website | One clip for a full-screen product viewer | Progressively loaded WebP frames on a canvas with responsive cropping | Inspect frame count, transfer size and how the subject fits at each viewport |
+| lets-scroll | A sequence of generated scenes with a continuous camera move | Linked video clips and an optional portrait sequence | Compare frames at each join and check motion continuity |
+
+This compares the workflows described in each project's public documentation. There is no shared speed benchmark. ScrollDirector expects source footage. Its editor changes the page timing and copy, while a separate tool makes the footage.
 
 ## Try the films
 
@@ -22,11 +40,11 @@ Scroll forward and back, jump to a chapter or press **Play film**. Scroll again 
 | [Sonora](https://sajadp.github.io/ScrollDirector/sonora/) · 9 s | Separate the ear cup layers, then reverse to put them back together. | [Edition](examples/sonora.json) |
 | [Talus](https://sajadp.github.io/ScrollDirector/talus/) · 11 s | Drop through the cloud layer and steer the camera forward through the lit gates. | [Passage](examples/talus.json) |
 
-The skill CLI encoded two cuts per story and generated the interactive pages, chapter navigation, timeline editor and playback controls. A separate [3D renderer](tools/films) made the source footage. The products and city are fictional. The GIF contains excerpts captured by stepping through the pages in a browser. See [the build and verification guide](FILMS.md) for reproduction instructions.
+The skill CLI encoded two cuts per story and generated the interactive pages, chapter navigation, timeline editor and playback controls. A separate [3D renderer](tools/films) made the source footage. The products and city are fictional. The opening animation is a browser recording of the gallery with a mouse indicator added to show scroll direction. See [the build and verification guide](FILMS.md) for reproduction instructions.
 
 ### Live scroll checks
 
-The three local Edge runs below used the same slow, fast and reverse sweeps. The desktop trials showed more long callback intervals than the emulated phone trials. The city flight had the largest desktop tracking error. Results vary with decode speed, bandwidth and the overhead of sampling pixels.
+The three archived Edge runs from version 0.2.0 below used the same slow, fast and reverse sweeps. The desktop trials showed more long callback intervals than the emulated phone trials. The city flight had the largest desktop tracking error. Results vary with decode speed, bandwidth and the overhead of sampling pixels.
 
 | Report | Desktop tracking error (p95) | Emulated phone (p95) |
 | --- | ---: | ---: |
@@ -49,7 +67,7 @@ Open [Phase](https://sajadp.github.io/ScrollDirector/phase/) and select **Edit t
 
 ## Install the Codex skill
 
-**Small download.** [Get the skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip) and extract the `scrolldirector` folder into your project's `.agents/skills/` directory. The resulting path should be `.agents/skills/scrolldirector/SKILL.md`. This download skips all demo videos.
+**Small download.** [Get the skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip) and extract the `scrolldirector` folder into your project's `.agents/skills/` directory. The resulting path should be `.agents/skills/scrolldirector/SKILL.md`. This download skips all demo videos.
 
 **Install for your account.** With Git and Node.js 20+ installed, run these commands to fetch the installer and the skill without downloading the gallery.
 
@@ -65,6 +83,30 @@ This copies only `skills/scrolldirector` into `$CODEX_HOME/skills` or `~/.codex/
 > $scrolldirector Turn my desktop.mp4 and portrait.mp4 into a three-chapter story. Keep the existing navigation and checkout intact. Give me an editable preview, test both scroll directions and show me the report.
 
 For other agents using the SKILL.md convention, the entire skill is in [one directory](skills/scrolldirector). The CLI also runs independently.
+
+## From the cockpit to the clouds
+
+[![Original three-film preview with the roadster, headphone and city flight](films-preview.webp)](films.gif)
+
+[Open the original GIF](films.gif) · [Explore the live demos](https://sajadp.github.io/ScrollDirector/#examples)
+
+The smaller copy above keeps the original edit. Click through for the full GIF.
+
+<div dir="rtl" lang="fa">
+
+## ساخت صفحهٔ فارسی با اسکرول‌دایرکتور
+
+[![دموی بازی نور با فونت وزیرمتن و چینش راست‌به‌چپ](docs/persian.jpg)](https://sajadp.github.io/ScrollDirector/fa/)
+
+بعد از نصب، ویدیو را در پوشهٔ پروژه بگذارید و در گفت‌وگوی تازهٔ کدکس بنویسید
+
+> با `$scrolldirector` از ویدیوی من یک صفحهٔ فارسی سه‌فصلی بساز. عنوان‌ها را راست‌چین کن و زمان شروع هر فصل را طوری تنظیم کن که با حرکت تصویر هماهنگ باشد. پیش‌نمایش قابل ویرایش و گزارش تست موبایل را هم بده.
+
+برای تغییر زمان نمایش نوشته‌ها، دکمهٔ «ویرایش» را بزنید و فصل دوم را انتخاب کنید. با جابه‌جایی نشانگر، لحظه‌ای را پیدا کنید که متن باید عوض شود. در پایان، فایل JSON را ذخیره کنید تا دفعهٔ بعد بتوانید بدون تبدیل دوبارهٔ ویدیو، متن و زمان‌بندی را تغییر دهید.
+
+اگر اینترنت کند باشد، اول تصویرهای سبک‌تر را می‌بینید. با رسیدن فریم اصلی، جزئیات تصویر واضح‌تر می‌شود. در [راهنمای فارسی](README.fa.md) روش نصب و پیش‌نیازهای ساخت صفحه را بخوانید.
+
+</div>
 
 ## Build your own page
 
@@ -128,7 +170,7 @@ For a comparison, add `--before path-to-baseline`. The lab writes HTML, JSON tra
 
 ### What the lab caught
 
-In one local run of **Phase**, the two mobile stress trials recorded 56.65 and 58.76 animation callbacks per second. The visible media behaved differently.
+In one local run of **Phase** on version 0.2.0, the two mobile stress trials recorded 56.65 and 58.76 animation callbacks per second. The visible media behaved differently.
 
 | Emulated phone, same clip | Changed samples | 95th percentile tracking error | Resource transfer |
 | --- | ---: | ---: | ---: |
@@ -137,6 +179,12 @@ In one local run of **Phase**, the two mobile stress trials recorded 56.65 and 5
 
 The sequence spent more bandwidth. During stalls, it used a softer tile while waiting for the full frame. These are measurements from [one recorded comparison](docs/lab/report.json) in headless Edge on Windows with 4× CPU slowdown, 90 ms simulated latency and a 600 KB/s download limit. The sweep counts changed media samples, including previews. It does not measure screen refresh or hardware input latency. See [method and limitations](skills/scrolldirector/references/lab.md).
 
+## What loads first on a slow connection?
+
+Open a film with a cold cache. The player requests a lightweight poster and a single WebP sheet with 48 positions. The first scroll or play request starts video loading in video mode. During a slow seek, a softer preview follows the scroll. The player swaps in the decoded frame once it catches up. Save Data and 2G keep the sheet active until you ask to play. The landing page also has a muted Sonora loop that respects reduced motion and data saving.
+
+[Reproduce the slow-network check](FILMS.md#test-a-slow-connection) · [Player code](skills/scrolldirector/assets/story.js)
+
 ## Development
 
 For the tests and gallery, use a full checkout. If you used the sparse install above, run `git sparse-checkout disable` first.
@@ -144,8 +192,8 @@ For the tests and gallery, use a full checkout. If you used the sparse install a
 - `npm run demo` refreshes the three gallery pages. In a clean checkout without their build folders, it renders the original sculptures in [tools/sculpture.mjs](tools/sculpture.mjs) and encodes the clips. Rendering is CPU intensive.
 - `node tools/capture.mjs` records the gallery to preview.gif and artifacts/ScrollDirector.mp4. Set SD_CHANNEL to msedge or chrome when using a system browser.
 - Tests cover playback, orientation, fallback, timeline round trips, validation, ranges and trace calculations. The PHP contract test stubs the CMS functions. Check real devices, Safari and the target theme before shipping.
-- For an offline gallery, use a full checkout, run `npm start` and open [the local site](http://127.0.0.1:4173/). GitHub Pages serves the same files from `docs/`. The landing page uses a lightweight Vanta preview. Each full story is a separate skill build.
+- For an offline gallery, use a full checkout, run `npm start` and open [the local site](http://127.0.0.1:4173/). GitHub Pages serves the same files from `docs/`. The landing page starts with Sonora. Scroll below the gallery to find the original Vanta preview. Each full story is a separate skill build.
 
 Contributions are welcome. Include the browser, viewport, media dimensions and a short reproducible example with rendering issues. Remove private media and customer information from shared traces.
 
-Built by [Sajad Parvaneh](https://sajadparvaneh.ir/). Code and original demo artwork are released under the [MIT license](LICENSE).
+Built by [Sajad Parvaneh](https://sajadparvaneh.ir/). Code and original demo artwork are released under the [MIT license](LICENSE). The bundled Vazirmatn font subsets are covered by the [SIL Open Font License](skills/scrolldirector/assets/OFL.txt).

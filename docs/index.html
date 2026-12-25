@@ -7,7 +7,8 @@
   <meta name="description" content="Turn MP4s into scroll-driven websites with ScrollDirector, an open-source Codex skill. Try seven demos, edit chapter timing and test video scrubbing on mobile.">
   <meta name="author" content="Sajad Parvaneh">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <link rel="preload" as="image" href="vanta/wide.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="sonora/wide-cover.jpg" media="(aspect-ratio > 1/1)">
+  <link rel="preload" as="image" href="sonora/small-cover.jpg" media="(max-aspect-ratio: 1/1)">
   <meta name="theme-color" content="#101116">
   <link rel="canonical" href="https://sajadp.github.io/ScrollDirector/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 32'%3E%3Cpath stroke='%23fa572c' stroke-width='3' d='M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11'/%3E%3C/svg%3E">
@@ -38,36 +39,42 @@
     "image": "https://sajadp.github.io/ScrollDirector/share.jpg",
     "programmingLanguage": "JavaScript",
     "runtimePlatform": "Node.js 20+",
-    "version": "0.2.0"
+    "version": "0.2.1"
   }
   </script>
 </head>
 <body>
 <a class="skip" href="#install">Skip to installation</a>
 <main>
-<div class="reel">
-  <div class="stage">
-    <div class="visual" aria-hidden="true">
-      <video muted playsinline preload="none" poster="vanta/wide.jpg" width="1120" height="630" data-src="roadster.mp4">
-        <track kind="descriptions" srclang="en" label="Vanta shot descriptions" default src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A01.400%0AA%20red%20roadster%20faces%20the%20camera%20at%20an%20angle.%0A%0A00%3A01.400%20--%3E%2000%3A03.400%0AThe%20view%20moves%20toward%20the%20front%20wheel%20and%20its%20curved%20fender.%0A%0A00%3A03.400%20--%3E%2000%3A05.360%0AThe%20camera%20follows%20the%20low%20door%20toward%20the%20open%20cockpit.%0A%0A00%3A05.360%20--%3E%2000%3A08.660%0ATwin%20instruments%20and%20a%20steering%20wheel%20fill%20the%20frame%20before%20the%20camera%20pulls%20back.%0A%0A00%3A08.660%20--%3E%2000%3A10.000%0ATwo%20bands%20of%20red%20light%20stretch%20across%20the%20tail.%0A">
+<div class="opening" id="top">
+  <div class="stage-audio">
+    <div class="shot" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="sonora/small-cover.jpg">
+        <img src="sonora/wide-cover.jpg" width="960" height="540" fetchpriority="high" alt="">
+      </picture>
+      <video id="sonora" autoplay muted loop playsinline preload="none" width="960" height="540">
+        <track kind="descriptions" srclang="en" label="Headphone assembly" src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00.000%20--%3E%2000:09.000%0AThe%20headphone%20shell%20opens%20into%20five%20layers%20and%20closes%20again.%0A">
       </video>
+      <canvas hidden></canvas>
     </div>
     <header class="wrap">
       <a class="brand" href="./" aria-label="ScrollDirector home"><svg viewBox="0 0 34 32" width="36" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 22 13 3M5 26 19 3M10 29 25 3M16 29 30 6M22 29 33 11"/></svg>ScrollDirector</a>
-      <nav aria-label="Main"><a href="#examples">Demos</a><a href="#editor">Editor</a><a href="#install">Install</a><a lang="fa" href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md">فارسی</a></nav>
+      <nav aria-label="Main"><a href="#examples">Demos</a><a href="#editor">Editor</a><a href="#install">Install</a><a lang="fa" href="#persian">فارسی</a></nav>
       <a class="outline" href="https://github.com/sajadp/ScrollDirector">GitHub <span aria-hidden="true">↗</span></a>
     </header>
-    <div class="wrap intro">
-      <p class="eyebrow"><i></i> Open-source Codex skill</p>
-      <h1>Scroll-driven<br>video<span>.</span></h1>
-      <p class="lede">Turn an MP4 into a website that plays forward and backward as you scroll. Set the chapters, choose a mobile cut and test every transition.</p>
-      <div class="actions"><a class="button" href="vanta/">Open Vanta <span aria-hidden="true">↗</span></a><a href="#install">Install skill <span aria-hidden="true">↓</span></a></div>
+    <div class="wrap direction">
+      <p class="byline">Open-source Codex skill</p>
+      <h1>Scroll the film.</h1>
+      <p class="deck">Turn your video into a scroll-driven website. Move down to take the headphones apart. Scroll back to put them together.</p>
+      <div class="actions"><a href="sonora/" class="button">Try Sonora <span aria-hidden="true">↗</span></a><a href="#install">Install skill ↓</a></div>
     </div>
-    <div class="transport wrap" hidden>
-      <label for="playhead" class="eyebrow">Scrub preview</label>
-      <input id="playhead" type="range" min="0" max="239" value="0" aria-label="Vanta preview frame">
-      <output for="playhead" aria-live="off">00:00</output>
-      <span class="eyebrow end">Vanta &nbsp; / &nbsp; 24 fps</span>
+    <div class="wrap controlbar">
+      <button class="toggle" hidden aria-label="Pause preview"><span aria-hidden="true">Ⅱ</span></button>
+      <a class="scrollcue" href="#examples"><span class="mouse" aria-hidden="true"></span>Scroll to direct</a>
+      <div class="cue-line" aria-hidden="true"><div></div></div>
+      <span class="part" aria-hidden="true">01 / Headset</span>
+      <a class="expand" href="sonora/" aria-label="Open full Sonora demo">↗</a>
     </div>
   </div>
 </div>
@@ -82,6 +89,28 @@
   </div>
   <div class="more">More experiments <a href="phase/">Phase</a> <a href="bloom/">Bloom</a> <a href="orbit/">Orbit</a> <a href="fa/" lang="fa" dir="rtl">دموی فارسی</a></div>
 </section>
+<div class="reel" id="roadster">
+  <div class="stage">
+    <div class="visual" aria-hidden="true">
+      <video muted playsinline preload="none" data-poster="vanta/wide-cover.jpg" width="1120" height="630" data-src="roadster.mp4">
+        <track kind="descriptions" srclang="en" label="Vanta shot descriptions" default src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A01.400%0AA%20red%20roadster%20faces%20the%20camera%20at%20an%20angle.%0A%0A00%3A01.400%20--%3E%2000%3A03.400%0AThe%20view%20moves%20toward%20the%20front%20wheel%20and%20its%20curved%20fender.%0A%0A00%3A03.400%20--%3E%2000%3A05.360%0AThe%20camera%20follows%20the%20low%20door%20toward%20the%20open%20cockpit.%0A%0A00%3A05.360%20--%3E%2000%3A08.660%0ATwin%20instruments%20and%20a%20steering%20wheel%20fill%20the%20frame%20before%20the%20camera%20pulls%20back.%0A%0A00%3A08.660%20--%3E%2000%3A10.000%0ATwo%20bands%20of%20red%20light%20stretch%20across%20the%20tail.%0A">
+      </video>
+    </div>
+
+    <div class="wrap intro">
+      <p class="eyebrow"><i></i> Vanta · Interactive preview</p>
+      <h2>Scroll-driven<br>video<span>.</span></h2>
+      <p class="lede">Turn an MP4 into a website that plays forward and backward as you scroll. Set the chapters, choose a mobile cut and test every transition.</p>
+      <div class="actions"><a class="button" href="vanta/">Open Vanta <span aria-hidden="true">↗</span></a><a href="#install">Install skill <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="transport wrap" hidden>
+      <label for="playhead" class="eyebrow">Scrub preview</label>
+      <input id="playhead" type="range" min="0" max="239" value="0" aria-label="Vanta preview frame">
+      <output for="playhead" aria-live="off">00:00</output>
+      <span class="eyebrow end">Vanta &nbsp; / &nbsp; 24 fps</span>
+    </div>
+  </div>
+</div>
 <section class="workshop" id="editor" aria-labelledby="editor-title">
   <div class="wrap split">
     <div>
@@ -98,7 +127,7 @@
     <p class="eyebrow"><i></i> Quick start</p>
     <h2 id="install-title">Install in Codex.</h2>
     <p>Use Node.js 20+, FFmpeg and ffprobe for local video builds. The exported site runs on plain HTML, CSS and JavaScript.</p>
-    <a class="button" href="https://github.com/sajadp/ScrollDirector/releases/download/v0.2.0/scrolldirector-skill-0.2.0.zip">Download skill ZIP <span aria-hidden="true">↓</span></a>
+    <a class="button" href="https://github.com/sajadp/ScrollDirector/releases/download/v0.2.1/scrolldirector-skill-0.2.1.zip">Download skill ZIP <span aria-hidden="true">↓</span></a>
   </div>
   <div class="steps">
     <h3>1. Extract the skill</h3>
@@ -115,10 +144,15 @@
     <h2 id="video-title">MP4 or WebP?</h2>
   </div>
   <div>
-    <p>In one throttled phone simulation of Phase, the MP4 transferred 351 KiB. WebP frames with preview tiles used 802 KiB and followed the scroll more closely. The 95th percentile gap between scroll and media progress fell from 71.80 to 3.92 percentage points.</p>
+    <p>In a throttled phone simulation of Phase with version 0.2.0, the MP4 transferred 351 KiB. WebP frames with preview tiles used 802 KiB and followed the scroll more closely. The 95th percentile gap between scroll and media progress fell from 71.80 to 3.92 percentage points.</p>
     <p>Try both with your own footage. This comparison used headless Edge on Windows with 4× CPU slowdown, 90 ms simulated latency and a 600 KB/s download limit.</p>
     <div class="more"><a href="scroll-driven-video/">Build a scroll-driven page →</a><a href="lab/">Playback report ↗</a></div>
   </div>
+</section>
+<section id="persian" class="wrap persian" dir="rtl" lang="fa">
+  <h2>با اسکرول، فیلم را ورق بزنید</h2>
+  <p>در دموی هدفون، آرام پایین بروید تا قطعه‌ها از هم جدا شوند. کمی برگردید تا ببینید کدام قطعه زودتر سر جای خودش می‌نشیند. برای امتحان کردن متن راست‌به‌چپ، دموی فارسی را باز کنید و در بخش ویرایش، زمان شروع فصل دوم را تغییر دهید.</p>
+  <div class="more"><a href="fa/">دموی فارسی</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md">راهنمای نصب</a><a href="#top">بازگشت به بالای صفحه</a></div>
 </section>
 </main>
 <footer><div class="wrap more">ScrollDirector by <a href="https://sajadparvaneh.ir/">Sajad Parvaneh</a><a href="https://github.com/sajadp/ScrollDirector">Source code</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/FILMS.md">How we made the films</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/LICENSE">MIT license</a><a href="https://github.com/sajadp/ScrollDirector/blob/main/README.fa.md" lang="fa" dir="rtl">راهنمای فارسی</a></div></footer>
