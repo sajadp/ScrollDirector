@@ -37,4 +37,8 @@ node SD/scripts/sd.mjs audit final --out measurements --stress
 
 Check the first and last frames, transitions in both directions, chapter controls, phone portrait and landscape, reduced motion and failure fallback. Test text clipping and media alignment on the actual host page. Do not treat callback frequency as displayed video FPS. If a tracking or transfer problem appears, compare `--mode video` and `--mode frames` with the same clip and smaller output sizes. Report tradeoffs and untested environments.
 
+## Verify poster handoff
+
+For overlapping posters, video and canvas, add a Playwright regression to the project's CI. Choose a high-displacement frame from the actual clip and include the suspect edge in the crop. Follow the [repeatability protocol](references/lab.md#poster-regression). Require zero changed pixels in every run at DPR 1 and 2. Report failures, median and worst case. Keep test probes out of the shipped player.
+
 Deliver the working page or integration, editable JSON and measurements with their environment. Publishing, CMS installation and paid asset generation require a user request covering those actions.

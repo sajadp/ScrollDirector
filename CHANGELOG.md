@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4
+
+- Verify the first and next presented Sonora frames via independent requestVideoFrameCallback metadata. Reject skipped or unexpected presentations and motion during capture.
+- Run the edge comparison ten times per height and DPR in fresh contexts with staggered MP4 delivery. Log per-run pixel counts, median, worst case and successful loads. Any mismatch fails the group.
+- Check paused quality retry and poster recovery at both pixel densities. Document the CI protocol in the skill. No changes to player code or media.
+- Local Windows check (Chrome 159.0.8154.113, emulated DPR): 40/40 loads passed. All 80 canvas and video comparisons returned zero changed pixels. A separate single-fault trial failed with a zero median and 377,176 changed pixels at worst.
+- Thanks to **OBSIDIAN Studio** for suggesting repeated, presentation-synchronized comparisons.
+
 ## 0.2.3
 
 - Align the live gallery layers on ultrawide displays and make the visual regression tests cover two nearby viewport heights.

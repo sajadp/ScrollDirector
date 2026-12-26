@@ -14,12 +14,11 @@ test.before(async()=>{
 })
 test.after(async()=>{ await browser?.close(); web?.close() })
 
-async function open(t,dpr=1,saveData=false){
+async function open(t,dpr=1,saveData=false,errors=[]){
   const page=await browser.newPage({viewport:{width:1280,height:760},deviceScaleFactor:dpr})
-  const errors=[]
   page.setDefaultTimeout(8000)
   page.on('pageerror',err=>errors.push(err.message))
-  t.after(async()=>{await page.close();assert.deepEqual(errors,[])})
+  if(t)t.after(async()=>{await page.close();assert.deepEqual(errors,[])})
   await page.addInitScript(saveData=>{
     Object.defineProperty(navigator,'connection',{value:{saveData,effectiveType:'4g',downlink:4}})
   },saveData)
@@ -153,54 +152,142 @@ async function pixels(page,a,b){
   },[a,b].map(x=>x.toString('base64')))
 }
 
-for(const dpr of [1,2])for(const height of [850,855]){
-  test('maximum separation at '+height+'px: showing the poster behind the active layer changes zero pixels at DPR '+dpr,async t=>{
-    const page=await open(t,dpr,true)
-    await page.setViewportSize({width:1920,height})
-    await page.goto(web.url)
-    // tools/films/sonora.py holds maximum explosion at t=.570-.718.
-    // Start with Save-Data for a deterministic zero origin, then opt into HD.
-    await page.evaluate(()=>scrollTo(0,Math.round((document.querySelector('.opening').offsetHeight-
-      document.querySelector('.stage-audio').offsetHeight)*138/215)))
-    await page.waitForSelector('.shot canvas',{state:'visible'})
-    await page.evaluate(()=>document.fonts.ready)
-    const poster=page.locator('.shot picture')
-    const shot=()=>page.screenshot({clip:{x:1150,y:140,width:770,height:590},animations:'disabled'})
-    for(const mode of ['canvas','video']){
-      if(mode==='video'){
-        await page.locator('.quality').click()
-        await page.waitForFunction(()=>{
-          const v=document.querySelector('#sonora')
-          return v.paused&&!v.seeking&&v.classList.contains('ready')&&
-            Math.round(v.currentTime*24)===138&&document.querySelector('.shot canvas').hidden
-        })
-      }
-      assert.equal(await poster.isVisible(),false)
-      const normal=await shot()
-      await poster.evaluate(el=>el.style.visibility='hidden')
-      const hidden=await shot()
-      assert.equal(await pixels(page,normal,hidden),0,mode)
-      await poster.evaluate(el=>el.style.visibility='visible')
-      assert.ok(await page.locator('.shot img').isVisible())
-      const visible=await shot()
-      const delta=await pixels(page,hidden,visible)
-      assert.equal(delta,0,mode+' leaked the underlying poster')
-      // Negative control: deliberately reintroduce a translucent duplicate.
-      await poster.evaluate(el=>el.style.cssText='visibility:visible;position:absolute;inset:0;z-index:5;opacity:.5')
-      const duplicate=await shot()
-      const control=await pixels(page,hidden,duplicate)
-      if(process.env.SD_PIXEL_ARTIFACTS){
-        const dir=process.env.SD_PIXEL_ARTIFACTS
-        mkdirSync(dir,{recursive:true})
-        for(const [name,data] of Object.entries({normal,visible,hidden,duplicate})){
-          writeFileSync(join(dir,mode+'-'+dpr+'x-'+height+'-'+name+'.png'),data)
-        }
-      }
-      assert.ok(control>1000,'crop must detect a leaked poster')
-      t.diagnostic(mode+': '+delta+' changed pixels, positive control '+control)
-      await poster.evaluate(el=>el.removeAttribute('style'))
+// Observe the compositor independently of the player's ready class. Use a
+// paused seek because screenshots of a running movie can land on later frames.
+async function presentNext(page){
+  await page.evaluate(()=>{
+    const v=document.querySelector('#sonora')
+    const frames=window.presentations=[]
+    function record(now,m){
+      frames.push({count:m.presentedFrames,frame:Math.round(m.mediaTime*24),
+        ms:Math.round(now-window.started),decodeMs:Math.round(m.processingDuration*10000)/10})
+      v.requestVideoFrameCallback(record)
     }
+    v.requestVideoFrameCallback(record)
+    // The player coalesces moves under 1.5 frames. With playback paused,
+    // the next presentation after 136 is a direct seek to 138.
+    window.moveToFrame=n=>scrollTo(0,Math.ceil((document.querySelector('.opening').offsetHeight-
+      document.querySelector('.stage-audio').offsetHeight)*n/215))
+    window.moveToFrame(136)
   })
+  // Wait for followScroll to consume the new position before changing source.
+  await page.waitForFunction(()=>Math.round(parseFloat(document.querySelector('.stage-audio')
+    .style.getPropertyValue('--fraction'))*2.15)===136)
+  await page.evaluate(()=>{
+    window.started=performance.now()
+    document.querySelector('.quality').click()
+  })
+  await page.waitForFunction(()=>{
+    const v=document.querySelector('#sonora')
+    return presentations.at(-1)?.frame===136&&v.paused&&!v.seeking&&v.classList.contains('ready')
+  })
+  await page.evaluate(()=>window.moveToFrame(138))
+  await page.waitForFunction(()=>{
+    const v=document.querySelector('#sonora')
+    return presentations.at(-1)?.frame===138&&v.paused&&!v.seeking&&
+      v.classList.contains('ready')&&document.querySelector('.shot canvas').hidden
+  })
+  const frames=await page.evaluate(()=>presentations)
+  assert.deepEqual(frames.map(m=>m.frame),[136,138])
+  assert.deepEqual(frames.map(m=>m.count),[1,2],'missed a presentation in a fresh context')
+  return frames
+}
+
+const delays=[0,85,12,175,35,240,5,120,60,205]
+function stats(values){
+  const sorted=[...values].sort((a,b)=>a-b),mid=sorted.length/2
+  return {median:(sorted[Math.floor(mid)]+sorted[Math.ceil(mid)-1])/2,worst:sorted.at(-1)}
+}
+
+for(const dpr of [1,2])for(const height of [850,855]){
+  test('maximum separation at '+height+'px, DPR '+dpr,async t=>{
+    t.diagnostic(browser.version())
+    const rows=[]
+    for(const [index,delay] of delays.entries()){
+      const row={dpr,height,run:index+1,delay,ok:false}
+      rows.push(row)
+      const errors=[]
+      const page=await open(null,dpr,true,errors)
+      try{
+        let requested=false
+        await page.route('**/sonora/wide.mp4',async route=>{
+          if(!requested){
+            requested=true
+            // Vary decoder input arrival only. Never time a screenshot by delay.
+            await new Promise(resolve=>setTimeout(resolve,delay))
+          }
+          await route.continue()
+        })
+        await compareLayers(page,row)
+        assert.ok(requested)
+        assert.deepEqual(errors,[])
+        row.ok=true
+      }catch(error){
+        row.error=error.message
+      }finally{
+        await page.close()
+        t.diagnostic('sample '+JSON.stringify(row))
+      }
+    }
+    const passed=rows.filter(row=>row.ok).length
+    for(const mode of ['canvas','video']){
+      const values=rows.map(row=>row[mode]?.diff).filter(Number.isInteger)
+      t.diagnostic(JSON.stringify({dpr,height,mode,passed,runs:rows.length,values,
+        ...(values.length?stats(values):{})}))
+    }
+    assert.equal(passed,delays.length,JSON.stringify(rows.filter(row=>!row.ok)))
+  })
+}
+
+async function compareLayers(page,row){
+  const {dpr,height,run}=row
+  await page.setViewportSize({width:1920,height})
+  await page.goto(web.url)
+  // tools/films/sonora.py holds maximum explosion at t=.570-.718.
+  // Start with Save-Data for a deterministic zero origin, then opt into HD.
+  await page.evaluate(()=>scrollTo(0,Math.round((document.querySelector('.opening').offsetHeight-
+    document.querySelector('.stage-audio').offsetHeight)*138/215)))
+  await page.waitForSelector('.shot canvas',{state:'visible'})
+  await page.evaluate(async()=>{
+    await document.fonts.ready
+    await document.querySelector('.shot img').decode()
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+  })
+  const poster=page.locator('.shot picture')
+  const shot=()=>page.screenshot({clip:{x:1150,y:140,width:770,height:590},animations:'disabled'})
+  for(const mode of ['canvas','video']){
+    if(mode==='video')row.frames=await presentNext(page)
+    assert.equal(await poster.isVisible(),false)
+    const normal=await shot()
+    await poster.evaluate(el=>el.style.visibility='hidden')
+    const hidden=await shot()
+    const baseline=await pixels(page,normal,hidden)
+    await poster.evaluate(el=>el.style.visibility='visible')
+    assert.ok(await page.locator('.shot img').isVisible())
+    const visible=await shot()
+    const delta=await pixels(page,hidden,visible)
+    // Negative control: deliberately reintroduce a translucent duplicate.
+    await poster.evaluate(el=>el.style.cssText='visibility:visible;position:absolute;inset:0;z-index:5;opacity:.5')
+    const duplicate=await shot()
+    const control=await pixels(page,hidden,duplicate)
+    if(process.env.SD_PIXEL_ARTIFACTS){
+      const dir=process.env.SD_PIXEL_ARTIFACTS
+      mkdirSync(dir,{recursive:true})
+      for(const [name,data] of Object.entries({normal,visible,hidden,duplicate})){
+        writeFileSync(join(dir,run+'-'+mode+'-'+dpr+'x-'+height+'-'+name+'.png'),data)
+      }
+    }
+    assert.ok(control>1000,'crop must detect a leaked poster')
+    row[mode]={baseline,diff:delta,control}
+    if(mode==='video'){
+      assert.deepEqual(await page.evaluate(()=>presentations),row.frames)
+    }
+    await poster.evaluate(el=>el.removeAttribute('style'))
+  }
+  for(const mode of ['canvas','video']){
+    assert.equal(row[mode].baseline,0,mode+' poster visible by default')
+    assert.equal(row[mode].diff,0,mode+' leaked the underlying poster')
+  }
 }
 
 for(const dpr of [1,2]){
@@ -248,35 +335,37 @@ for(const dpr of [1,2]){
   })
 }
 
-test('failed paused HD switch keeps a preview, retry restores the correct paused frame',async t=>{
-  const page=await open(t)
-  await page.route('**/sonora/wide.mp4',route=>route.abort())
-  await page.goto(web.url)
-  await page.waitForFunction(()=>document.querySelector('#sonora.ready')?.currentTime>.25)
-  await page.locator('.opening .toggle').click()
-  const at=await page.locator('#sonora').evaluate(v=>v.currentTime)
-  await page.locator('.quality').click()
-  await page.waitForFunction(()=>!!document.querySelector('#sonora').error)
-  await page.locator('.shot canvas').waitFor({state:'visible'})
-  assert.equal(await page.locator('.shot img').isVisible(),false)
-  await page.locator('.quality').click()
-  await page.waitForFunction(at=>{
-    const v=document.querySelector('#sonora.ready')
-    return v?.paused&&Math.abs(v.currentTime-at)<.05&&document.querySelector('.shot canvas').hidden
-  },at)
-})
+for(const dpr of [1,2]){
+  test('failed paused HD switch keeps a preview, retry restores the correct paused frame at DPR '+dpr,async t=>{
+    const page=await open(t,dpr)
+    await page.route('**/sonora/wide.mp4',route=>route.abort())
+    await page.goto(web.url)
+    await page.waitForFunction(()=>document.querySelector('#sonora.ready')?.currentTime>.25)
+    await page.locator('.opening .toggle').click()
+    const at=await page.locator('#sonora').evaluate(v=>v.currentTime)
+    await page.locator('.quality').click()
+    await page.waitForFunction(()=>!!document.querySelector('#sonora').error)
+    await page.locator('.shot canvas').waitFor({state:'visible'})
+    assert.equal(await page.locator('.shot img').isVisible(),false)
+    await page.locator('.quality').click()
+    await page.waitForFunction(at=>{
+      const v=document.querySelector('#sonora.ready')
+      return v?.paused&&Math.abs(v.currentTime-at)<.05&&document.querySelector('.shot canvas').hidden
+    },at)
+  })
 
-test('video error after frame failure restores the poster and clears stale pixels',async t=>{
-  const page=await open(t)
-  await page.route('**/phase/wide/*.webp',route=>route.abort())
-  await page.route('**/*.mp4',route=>route.abort())
-  await page.goto(web.url+'phase/')
-  await page.mouse.wheel(0,600)
-  await page.waitForFunction(()=>document.querySelector('sd-story').stats.failures>=2)
-  assert.ok(await page.locator('sd-story .visual img').isVisible())
-  assert.ok(await page.locator('sd-story canvas').isHidden())
-  assert.ok(await page.locator('sd-story video').isHidden())
-})
+  test('video error after frame failure restores the poster and clears stale pixels at DPR '+dpr,async t=>{
+    const page=await open(t,dpr)
+    await page.route('**/phase/wide/*.webp',route=>route.abort())
+    await page.route('**/*.mp4',route=>route.abort())
+    await page.goto(web.url+'phase/')
+    await page.mouse.wheel(0,600)
+    await page.waitForFunction(()=>document.querySelector('sd-story').stats.failures>=2)
+    assert.ok(await page.locator('sd-story .visual img').isVisible())
+    assert.ok(await page.locator('sd-story canvas').isHidden())
+    assert.ok(await page.locator('sd-story video').isHidden())
+  })
+}
 
 test('standalone video accepts the only matching presented frame before seeked',async t=>{
   const page=await open(t)
