@@ -164,22 +164,22 @@ async function presentNext(page){
       v.requestVideoFrameCallback(record)
     }
     v.requestVideoFrameCallback(record)
-    // The player coalesces moves under 1.5 frames. With playback paused,
-    // the next presentation after 136 is a direct seek to 138.
+    // Start at the natural first frame so even a decoder that presents
+    // frame zero before seeking produces exactly two presentations.
     window.moveToFrame=n=>scrollTo(0,Math.ceil((document.querySelector('.opening').offsetHeight-
       document.querySelector('.stage-audio').offsetHeight)*n/215))
-    window.moveToFrame(136)
+    window.moveToFrame(0)
   })
   // Wait for followScroll to consume the new position before changing source.
   await page.waitForFunction(()=>Math.round(parseFloat(document.querySelector('.stage-audio')
-    .style.getPropertyValue('--fraction'))*2.15)===136)
+    .style.getPropertyValue('--fraction'))*2.15)===0)
   await page.evaluate(()=>{
     window.started=performance.now()
     document.querySelector('.quality').click()
   })
   await page.waitForFunction(()=>{
     const v=document.querySelector('#sonora')
-    return presentations.at(-1)?.frame===136&&v.paused&&!v.seeking&&v.classList.contains('ready')
+    return presentations.at(-1)?.frame===0&&v.paused&&!v.seeking&&v.classList.contains('ready')
   })
   await page.evaluate(()=>window.moveToFrame(138))
   await page.waitForFunction(()=>{
@@ -188,7 +188,7 @@ async function presentNext(page){
       v.classList.contains('ready')&&document.querySelector('.shot canvas').hidden
   })
   const frames=await page.evaluate(()=>presentations)
-  assert.deepEqual(frames.map(m=>m.frame),[136,138])
+  assert.deepEqual(frames.map(m=>m.frame),[0,138])
   assert.deepEqual(frames.map(m=>m.count),[1,2],'missed a presentation in a fresh context')
   return frames
 }

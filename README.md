@@ -251,7 +251,7 @@ Open a film with a cold cache. The player requests a lightweight poster and a si
 
 Run `npm ci` in a full checkout, then `npm run test:presentation` with Playwright Chromium installed or `SD_CHANNEL` set to `chrome`. The same tests run in `npm test`. [The regression](tests/presentation.test.mjs) opens ten fresh contexts per viewport height (850 and 855 at width 1920) and DPR (1 and 2). It staggers the first HD request and logs each sample, including presentation times and decoder processing durations in milliseconds.
 
-Sonora is paused. The test seeks from frame 136 to 138 at 24 fps and verifies consecutive compositor presentations. It compares a 770 × 590 CSS pixel crop of the right edge with the poster hidden and visible behind each layer. It also checks the normal state and deliberately overlays a duplicate to verify sensitivity. Every run must pass. A zero median alone is insufficient. Set `SD_PIXEL_ARTIFACTS` to an output directory only when debugging to save the PNGs.
+Sonora is paused. The test seeks from frame 0 to 138 at 24 fps and verifies consecutive compositor presentations. It compares a 770 × 590 CSS pixel crop of the right edge with the poster hidden and visible behind each layer. It also checks the normal state and deliberately overlays a duplicate to verify sensitivity. Every run must pass. A zero median alone is insufficient. Set `SD_PIXEL_ARTIFACTS` to an output directory only when debugging to save the PNGs.
 
 ## Development
 
