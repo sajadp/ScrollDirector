@@ -32,11 +32,16 @@ async function holdFrames(page){
   await page.addInitScript(()=>{
     const native=HTMLVideoElement.prototype.requestVideoFrameCallback
     window.framesHeld=[]
+    window.holdTarget=null
     HTMLVideoElement.prototype.requestVideoFrameCallback=function(fn){
       return native.call(this,(now,meta)=>{
         const run=()=>fn(now,meta)
-        if(window.passFrames)run()
-        else framesHeld.push(run)
+        // Do not starve a paused decoder of its next callback by holding a
+        // frame from before the seek. Only hold real presentation events
+        // at the requested time once the quality-switch test sets a target.
+        const offTarget=window.holdTarget!==null&&Math.abs(meta.mediaTime-window.holdTarget)>.007*(215/24)
+        if(window.passFrames||offTarget)run()
+        else framesHeld.push({run,width:this.videoWidth,mediaTime:meta.mediaTime})
       })
     }
   })
@@ -44,7 +49,7 @@ async function holdFrames(page){
 async function release(page,passFrames=false){
   await page.evaluate(passFrames=>{
     window.passFrames=passFrames
-    for(const run of framesHeld.splice(0))run()
+    for(const frame of framesHeld.splice(0))frame.run()
   },passFrames)
 }
 
@@ -61,24 +66,53 @@ for(const dpr of [1,2]){
     await poster.waitFor({state:'hidden'})
     await page.locator('.opening .toggle').click()
     const at=await clip.evaluate(v=>v.currentTime)
+    await page.evaluate(at=>{window.holdTarget=at},at)
     const quality=page.locator('.quality')
-    for(const [index,width] of [1920,960].entries()){
+    for(const width of [1920,960]){
       await quality.click()
-      await page.waitForFunction(([n,w])=>{
+      await page.waitForFunction(w=>{
         const v=document.querySelector('#sonora')
-        return framesHeld.length>n&&v.videoWidth===w&&!v.seeking&&v.readyState>=2
-      },[index,width])
+        return framesHeld.some(f=>f.width===w)&&v.videoWidth===w&&!v.seeking&&v.readyState>=2
+      },width)
       assert.ok(await canvas.isVisible())
       assert.ok(await clip.evaluate(v=>v.paused&&!v.classList.contains('ready')))
     }
-    await page.evaluate(()=>framesHeld.shift()())
+    await page.evaluate(()=>{
+      const old=framesHeld.findIndex(f=>f.width===1920)
+      if(old<0)throw Error('missing real stale HD frame')
+      framesHeld.splice(old,1)[0].run()
+    })
     assert.ok(await canvas.isVisible())
-    // A held frame can be the decoder's initial frame, before the seek.
-    // Deliver subsequent real callbacks too, including the requested timestamp.
+    // Deliver the current source's actual presented target frame. The stale HD
+    // frame above must not have cleared the preview.
     await release(page,true)
     await canvas.waitFor({state:'hidden'})
     assert.ok(await clip.evaluate((v,at)=>v.paused&&Math.abs(v.currentTime-at)<.05,at))
     assert.equal(await poster.isVisible(),false)
+  })
+}
+
+// Separately verify ordinary playback with no callback interception at all.
+// This catches a real-world paused quality-switch stall independently of the
+// synthetic stale-ticket test.
+for(const dpr of [1,2]){
+  test('ordinary paused quality switches settle on the requested frame at DPR '+dpr,async t=>{
+    const page=await open(t,dpr)
+    await page.goto(web.url)
+    const clip=page.locator('#sonora'),canvas=page.locator('.shot canvas')
+    await page.waitForSelector('#sonora.ready')
+    await page.waitForFunction(()=>document.querySelector('#sonora').currentTime>.18)
+    await page.locator('.opening .toggle').click()
+    const at=await clip.evaluate(v=>v.currentTime)
+    for(const width of [1920,960]){
+      await page.locator('.quality').click()
+      await page.waitForFunction(([w,at])=>{
+        const v=document.querySelector('#sonora')
+        return v.paused&&!v.seeking&&v.readyState>=2&&v.videoWidth===w&&v.classList.contains('ready')&&Math.abs(v.currentTime-at)<.05
+      },[width,at])
+      await canvas.waitFor({state:'hidden'})
+      assert.ok(await clip.evaluate(v=>v.paused))
+    }
   })
 }
 
