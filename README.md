@@ -7,7 +7,9 @@
 
 # ScrollDirector — Scroll-driven video for Codex
 
-**[Try the full-screen demo](https://sajadp.github.io/ScrollDirector/)** · [Install in Codex](#install-the-codex-skill) · [Example prompt](#use-scrolldirector-in-codex) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.2/scrolldirector-skill-0.2.2.zip) · [راهنمای فارسی](README.fa.md)
+[![SkillPass](https://api.skillpass.dev/skills/scrolldirector/badge.svg)](https://skillpass.dev/skills/scrolldirector) — Validation of the submitted ZIP snapshot; current source and release tests are tracked separately in [GitHub Actions](https://github.com/sajadp/ScrollDirector/actions).
+
+**[Try the full-screen demo](https://sajadp.github.io/ScrollDirector/)** · [Install in Codex](#install-the-codex-skill) · [Example prompt](#use-scrolldirector-in-codex) · [Download skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.3/scrolldirector-skill-0.2.3.zip) · [راهنمای فارسی](README.fa.md)
 
 Turn an MP4 into a website that follows your scroll in either direction. This open-source Codex skill includes a visual timeline editor, a separate mobile cut and Playwright tests for tracking errors.
 
@@ -83,7 +85,7 @@ Open [Phase](https://sajadp.github.io/ScrollDirector/phase/) and select **Edit t
 
 ## Install the Codex skill
 
-**Small download.** [Get the skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.2/scrolldirector-skill-0.2.2.zip) and extract the `scrolldirector` folder into your project's `.agents/skills/` directory. The resulting path should be `.agents/skills/scrolldirector/SKILL.md`. This download skips all demo videos.
+**Small download.** [Get the skill ZIP](https://github.com/sajadp/ScrollDirector/releases/download/v0.2.3/scrolldirector-skill-0.2.3.zip) and extract the `scrolldirector` folder into your project's `.agents/skills/` directory. The resulting path should be `.agents/skills/scrolldirector/SKILL.md`. This download skips all demo videos.
 
 **Install for your account.** With Git and Node.js 20+ installed, run these commands to fetch the installer and the skill without downloading the gallery.
 

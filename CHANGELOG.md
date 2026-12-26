@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3
+
+- Align the live gallery layers on ultrawide displays and make the visual regression tests cover two nearby viewport heights.
+- Correct the frame callback handling in the presentation checks.
+- Package the checked source as a new release, without rewriting the previous tag.
+- Link the independent SkillPass validation of the previously submitted ZIP snapshot.
+
 ## 0.2.2
 
 - Keep the poster visible until the first video frame reaches the compositor. Use a two-paint-cycle fallback when requestVideoFrameCallback is unavailable.
